@@ -19,10 +19,25 @@ laravel-rust-uri = { git = "https://github.com/bowerbird-si/laravel-rust-uri" }
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+//! Parse, normalize, resolve and expand URIs, then check a redirect target.
 
-fn main() {
-    println!("laravel-rust-uri {}", laravel_rust_uri::version());
+use laravel_rust_uri::{Uri, UriTemplate, Variables, security::RedirectPolicy};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let uri = Uri::new("HTTPS://EXAMPLE.TEST:443/docs/./%7Eguide")?;
+    let base = uri.normalize()?;
+    assert_eq!(base.as_str(), "https://example.test/docs/~guide");
+    assert_eq!(base.resolve("../help")?.as_str(), "https://example.test/help");
+
+    let template = UriTemplate::new("/search{?q}")?;
+    let variables = Variables::from([("q".into(), "uri templates".into())]);
+    let target = template.expand(&variables, None)?;
+    assert_eq!(target.as_str(), "/search?q=uri%20templates");
+
+    let policy = RedirectPolicy::new().allow_host("example.test")?;
+    assert!(policy.is_safe_redirect(target.as_str()));
+    assert!(!policy.is_safe_redirect("https://external.test/search"));
+    Ok(())
 }
 ```
 
@@ -59,12 +74,12 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-uri/blob/main/docs/
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-uri` | none | — | — | 1.99 |
+| `laravel-rust-uri` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 | `laravel-rust-uri-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-20 tests · 323 PHP fixtures (counted by `kit readme`)
+38 tests · 323 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

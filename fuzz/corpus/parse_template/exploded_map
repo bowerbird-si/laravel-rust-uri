@@ -1,0 +1,2 @@
+/search{?keys*}
+/search?key=one&other=two

@@ -1,0 +1,40 @@
+[package]
+name = "laravel-rust-uri-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-uri-core = { path = "../crates/laravel-rust-uri-core" }
+
+[[bin]]
+name = "parse_uri"
+path = "fuzz_targets/parse_uri.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_host"
+path = "fuzz_targets/parse_host.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_template"
+path = "fuzz_targets/parse_template.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_url_pattern"
+path = "fuzz_targets/parse_url_pattern.rs"
+test = false
+doc = false
+bench = false

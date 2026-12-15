@@ -1,5 +1,8 @@
 //! Rust port of league/uri: RFC 3986/3987 URI parsing, normalisation, resolution, data/file URIs, and RFC 6570 URI templates.
 //!
+//! Register [`UriServiceProvider`] for configured URI operations in a Laravel
+//! application, then use [`UriRule`] to validate incoming URI references.
+//!
 //! Upstream: <https://github.com/thephpleague/uri>
 //!
 //! ```
@@ -7,7 +10,17 @@
 //! ```
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
+
+mod config;
+mod provider;
+mod rule;
+mod service;
+
+pub use config::{ConfigError, DEFAULT_VALIDATION_MESSAGE, UriConfig};
 pub use laravel_rust_uri_core::*;
+pub use provider::UriServiceProvider;
+pub use rule::UriRule;
+pub use service::UriService;
 
 /// The version of this crate.
 ///
