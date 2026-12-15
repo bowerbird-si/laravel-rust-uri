@@ -3,8 +3,8 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use laravel_rust_uri_core::{
-    BaseUri, Builder, Http, MatchMode, PatternError, TemplateError, Uri, UriError, UriTemplate, UrlPattern,
-    Variables,
+    BaseUri, Builder, HostRecord, Http, MatchMode, PatternError, TemplateError, Uri, UriError, UriTemplate,
+    UrlPattern, Variables, host,
     query_string::{Converter, QueryExtractMode},
     security::{RedirectPolicy, SsrfPolicy, TargetError, canonical_ip},
     uri_string,
@@ -201,5 +201,29 @@ fn template_pattern_and_query_work_is_bounded() -> Result<(), TemplateError> {
     ));
     let authority = uri_string::parse_authority(Some("u:p@one.example@two.example"));
     assert!(matches!(authority, Err(UriError::Host)));
+    Ok(())
+}
+
+#[test]
+fn ipv4_final_part_width_and_ipv6_origin_isolation() -> Result<(), UriError> {
+    // Reject final IPv4 parts exceeding remaining byte width instead of carrying into earlier octets.
+    for invalid in ["127.0.0.256", "127.0.65536", "127.16777216", "4294967296"] {
+        assert_eq!(host::ipv4_decimal(invalid), None, "{invalid}");
+    }
+
+    // Link-local zone check must reject IPv4-mapped 169.254.x.x.
+    assert!(HostRecord::from(Some("[::ffff:169.254.169.254%25eth0]")).is_err());
+
+    // Origin and BaseUri keep compressed IPv6 instead of collapsing mapped/6to4 IPv6 into IPv4.
+    let mapped = Uri::new("http://[::ffff:127.0.0.1]/")?;
+    assert_eq!(mapped.origin().as_deref(), Some("http://[::ffff:127.0.0.1]"));
+    assert!(mapped.is_cross_origin("http://127.0.0.1/"));
+
+    let six_to_four = Uri::new("http://[2002:7f00:0001::]/")?;
+    assert_eq!(six_to_four.origin().as_deref(), Some("http://[2002:7f00:1::]"));
+    assert!(six_to_four.is_cross_origin("http://127.0.0.1/"));
+
+    let base_mapped = BaseUri::from("http://[2002:7f00:0001::]/a")?;
+    assert_eq!(base_mapped.as_str(), "http://[2002:7f00:1::]/a");
     Ok(())
 }

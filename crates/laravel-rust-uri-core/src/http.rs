@@ -275,8 +275,11 @@ impl BaseUri {
         let Some(hostname) = uri.host() else {
             return Ok(Self(uri));
         };
-        let canonical =
-            host::ipv4_decimal(hostname).map_or_else(|| host::compress_ipv6(hostname), |ip| ip.to_string());
+        let canonical = if hostname.starts_with('[') {
+            host::compress_ipv6(hostname)
+        } else {
+            host::ipv4_decimal(hostname).map_or_else(|| hostname.to_owned(), |ip| ip.to_string())
+        };
         Ok(Self(uri.with_host(Some(&canonical))?))
     }
 

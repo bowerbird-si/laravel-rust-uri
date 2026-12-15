@@ -64,6 +64,11 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 - The IDNA converter uses Rust's UTS #46 implementation and exposes a general diagnostic for validation errors that PHP's ICU binding reports as individual flags.
 - Data URI file conversion takes local Rust streams. Supply a media type to preserve it exactly. Automatic detection distinguishes text and binary without PHP's fileinfo database.
 - Query and URI template operations bound nesting, input and expansion sizes, and extraction work. URL patterns use Rust's bounded regex engine, which rejects PCRE-only constructs such as lookaround and backreferences.
+- `host::ipv4_decimal` enforces WHATWG remaining-byte widths on the final part without carrying into earlier octets, and `Uri::origin` / `BaseUri` keep compressed IPv6 for mapped (`[::ffff:...]`) and 6to4 (`[2002:...]`) literals instead of collapsing them to IPv4 origins.
+
+### Planned follow-up
+
+- [`league/uri-components`](https://github.com/thephpleague/uri-components) (fluent query, path, host, and fragment modifiers) is out of scope for v0.1.0 and planned as a follow-up.
 
 ## Installation and configuration
 
@@ -79,7 +84,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-uri/blob/main/docs/
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-38 tests · 323 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
+43 tests · 323 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -97,7 +102,7 @@ sure, open an issue first.
 
 ## Credits
 
-Based on [league/uri](https://github.com/thephpleague/uri). Its licence notice is in [NOTICE](NOTICE).
+Based on [league/uri](https://github.com/thephpleague/uri) and [league/uri-interfaces](https://github.com/thephpleague/uri-interfaces). Their licence notices are in [NOTICE](NOTICE).
 
 ## Status and licence
 

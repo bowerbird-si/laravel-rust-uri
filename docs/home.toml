@@ -1,0 +1,77 @@
+tagline = "Rust port of league/uri: RFC 3986/3987 URIs, RFC 6570 templates, and URL patterns for Laravel for Rust."
+lead = "Parses, normalizes, resolves, and relativizes RFC 3986/3987 URIs, converts IDN, IPv4, IPv6, data:, file:, and urn: values, expands and extracts RFC 6570 URI templates, and matches WHATWG URL patterns. Ships a framework-free core crate, Laravel validation and service provider, and open-redirect and SSRF guards verified against 323 PHP fixtures."
+install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-uri laravel-rust-uri"
+
+[[feature]]
+title = "RFC 3986/3987 parsing and resolution"
+text = "Parses, builds, normalizes, resolves, and relativizes URIs and IRIs with scheme-specific validation and all 42 RFC 3986 section 5.4 examples verified."
+
+[[feature]]
+title = "RFC 6570 URI templates"
+text = "Expands and extracts Level 1 to 4 templates across all eight operators with defaults, prefix and explode modifiers, and typed extraction helpers."
+
+[[feature]]
+title = "WHATWG URL patterns and URNs"
+text = "Matches and extracts URL components with UrlPattern and UrlPatternBuilder using Rust's linear-time regex engine, plus RFC 8141 and RFC 2141 URN handling."
+
+[[feature]]
+title = "Data, file, and host converters"
+text = "Supports RFC 2397 data: URIs, Unix, Windows, and RFC 8089 file: URIs, UTS #46 IDNA, legacy IPv4 forms, and RFC 6874 zoned IPv6 hosts."
+
+[[feature]]
+title = "Open-redirect and SSRF guards"
+text = "Includes RedirectPolicy, SsrfPolicy, canonical_ip, and password-redacted Debug output to defend against host, IP, and authority confusion."
+
+[[feature]]
+title = "Framework-free core and Laravel adapter"
+text = "Use laravel-rust-uri-core directly in any Rust crate, or register UriServiceProvider and UriRule in Laravel for Rust."
+
+[[example]]
+title = "Parse, normalize, and resolve a URI"
+text = "Normalize case, default ports, dot segments, and percent-encoding, then resolve relative references."
+lang = "rust"
+code = """
+use laravel_rust_uri::{Uri, UriError};
+
+fn resolve_guide() -> Result<String, UriError> {
+    let base = Uri::new("HTTPS://EXAMPLE.TEST:443/docs/./%7Eguide")?.normalize()?;
+    let resolved = base.resolve("../help")?;
+    assert_eq!(resolved.as_str(), "https://example.test/help");
+    Ok(resolved.to_string())
+}
+"""
+
+[[example]]
+title = "Expand and extract an RFC 6570 template"
+text = "Expand a URI template with variables, then extract typed values back from a matching URI."
+lang = "rust"
+code = """
+use laravel_rust_uri::{TemplateError, UriTemplate, Variables};
+
+fn template_roundtrip() -> Result<(), TemplateError> {
+    let template = UriTemplate::new("https://api.example.test/items/{id}{?page}")?;
+    let vars = Variables::from([("id".into(), "42".into()), ("page".into(), "3".into())]);
+    let uri = template.expand(&vars, None)?;
+
+    let extracted = template.extract_or_fail(uri.as_str())?;
+    assert_eq!(extracted.integer("id", None), Some(42));
+    assert_eq!(extracted.integer("page", None), Some(3));
+    Ok(())
+}
+"""
+
+[[example]]
+title = "Validate safe redirects in Laravel"
+text = "Attach UriRule::new().safe_redirect() to a field to block open redirects using your configured host allowlist."
+lang = "rust"
+code = """
+use laravel::validation::{Rule, Rules};
+use laravel_rust_uri::UriRule;
+
+fn redirect_rules() -> Rules {
+    Rules::new().field(
+        "next",
+        [Rule::required(), UriRule::new().safe_redirect().into()],
+    )
+}
+"""

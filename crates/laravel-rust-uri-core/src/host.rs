@@ -510,11 +510,17 @@ pub fn ipv4_decimal(host: &str) -> Option<Ipv4Addr> {
             u32::from_str_radix(digits, radix).ok()?
         };
         if labels.peek().is_none() {
-            // League's converter allows a final part to carry into earlier octets.
-            if count == 4 && value > 256u32.pow(3) {
+            let max = match count {
+                1 => u32::MAX,
+                2 => (1u32 << 24) - 1,
+                3 => (1u32 << 16) - 1,
+                4 => u32::from(u8::MAX),
+                _ => return None,
+            };
+            if value > max {
                 return None;
             }
-            return Some(Ipv4Addr::from(total.wrapping_add(value)));
+            return Some(Ipv4Addr::from(total | value));
         }
         if value > 255 || count == 4 {
             return None;

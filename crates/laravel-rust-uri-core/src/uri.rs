@@ -503,7 +503,11 @@ impl Uri {
             return None;
         }
         let host = self.host()?;
-        let host = host::ipv4_decimal(host).map_or_else(|| host::compress_ipv6(host), |ip| ip.to_string());
+        let host = if host.starts_with('[') {
+            host::compress_ipv6(host)
+        } else {
+            host::ipv4_decimal(host).map_or_else(|| host.to_owned(), |ip| ip.to_string())
+        };
         uri_string::build(&UriComponents {
             scheme: Some(scheme.into()),
             authority: AuthorityComponents {
