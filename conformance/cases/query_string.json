@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {"id": "qs-parse-rfc3986-basic", "fn": "query_string.parse", "args": {"query": "a=1&b=hello%20world&c=&d", "encoding": "rfc3986"}},
+    {"id": "qs-parse-rfc1738-plus", "fn": "query_string.parse", "args": {"query": "q=hello+world&tag=a%2Bb", "encoding": "rfc1738"}},
+    {"id": "qs-parse-form-data", "fn": "query_string.parse", "args": {"query": "q=hello+world&empty", "encoding": "form_data"}},
+    {"id": "qs-parse-custom-separator", "fn": "query_string.parse", "args": {"query": "a=1;b=2;a=3", "separator": ";"}},
+    {"id": "qs-parse-null", "fn": "query_string.parse", "args": {"query": null}},
+    {"id": "qs-parse-empty", "fn": "query_string.parse", "args": {"query": ""}},
+    {"id": "qs-build-rfc3986", "fn": "query_string.build", "args": {"pairs": [["a", "1"], ["b", "hello world"], ["flag", null], ["empty", ""]], "encoding": "rfc3986"}},
+    {"id": "qs-build-rfc1738", "fn": "query_string.build", "args": {"pairs": [["q", "hello world"], ["plus", "a+b"]], "encoding": "rfc1738"}},
+    {"id": "qs-build-coercion-native-bool", "fn": "query_string.build", "args": {"pairs": [["t", true], ["f", false]], "coercion": "native"}},
+    {"id": "qs-build-coercion-ecmascript-bool", "fn": "query_string.build", "args": {"pairs": [["t", true], ["f", false]], "coercion": "ecmascript"}},
+    {"id": "qs-build-empty-pairs", "fn": "query_string.build", "args": {"pairs": []}},
+    {"id": "qs-extract-unmangled", "fn": "query_string.extract", "args": {"query": "a.b=1&arr[]=x&arr[]=y&nested[k]=v", "mode": "unmangled"}},
+    {"id": "qs-extract-native-mangled", "fn": "query_string.extract", "args": {"query": "a.b=1&a b=2", "mode": "native"}},
+    {"id": "qs-extract-lossless", "fn": "query_string.extract", "args": {"query": "a=1&a=2&b=3", "mode": "lossless"}},
+    {"id": "qs-compose-native", "fn": "query_string.compose", "args": {"data": {"a": "hello world", "arr": ["x", "y"], "skip": null}, "mode": "native", "encoding": "rfc1738"}},
+    {"id": "qs-compose-compatible-preserves-null", "fn": "query_string.compose", "args": {"data": {"a": "1", "b": null, "c": [true, false]}, "mode": "compatible", "encoding": "rfc3986"}},
+    {"id": "qs-compose-safe", "fn": "query_string.compose", "args": {"data": {"a": "1", "b": null}, "mode": "safe", "encoding": "rfc3986"}}
+  ]
+}

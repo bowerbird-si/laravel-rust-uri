@@ -1,0 +1,819 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        },
+        "provenance": {
+            "standard": "RFC 3986 Section 5.4 (Reference Resolution Examples)",
+            "url": "https://datatracker.ietf.org/doc/html/rfc3986#section-5.4",
+            "base_uri": "http://a/b/c/d;p?q"
+        }
+    },
+    "group": "rfc3986_resolution",
+    "cases": [
+        {
+            "id": "rfc3986-5.4.1-01-g-h",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g:h"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "g:h",
+                    "uri": {
+                        "ok": true,
+                        "value": "g:h"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-02-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-03-dot-slash-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "./g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-04-g-slash",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g/"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g/",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g/"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-05-slash-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "/g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-06-double-slash-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "//g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-07-query-y",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "?y"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/d;p?y",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/d;p?y"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-08-g-query-y",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g?y"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g?y",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g?y"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-09-fragment-s",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "#s"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/d;p?q#s",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/d;p?q#s"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-10-g-fragment-s",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g#s"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g#s",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g#s"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-11-g-query-y-fragment-s",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g?y#s"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g?y#s",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g?y#s"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-12-semi-x",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": ";x"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/;x",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/;x"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-13-g-semi-x",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g;x"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g;x",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g;x"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-14-g-semi-x-query-y-fragment-s",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g;x?y#s"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g;x?y#s",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g;x?y#s"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-15-empty",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": ""
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/d;p?q",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/d;p?q"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-16-dot",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "."
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-17-dot-slash",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "./"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-18-dotdot",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": ".."
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-19-dotdot-slash",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "../"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-20-dotdot-slash-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "../g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-21-dotdot-dotdot",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "../.."
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-22-dotdot-dotdot-slash",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "../../"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.1-23-dotdot-dotdot-slash-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "../../g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.1"
+        },
+        {
+            "id": "rfc3986-5.4.2-01-excess-dotdot-3",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "../../../g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-02-excess-dotdot-4",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "../../../../g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-03-slash-dot-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "/./g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-04-slash-dotdot-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "/../g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-05-g-dot",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g."
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g.",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g."
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-06-dot-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": ".g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/.g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/.g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-07-g-dotdot",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g.."
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g..",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g.."
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-08-dotdot-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "..g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/..g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/..g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-09-dot-slash-dotdot-slash-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "./../g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/g",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/g"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-10-dot-slash-g-slash-dot",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "./g/."
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g/",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g/"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-11-g-slash-dot-slash-h",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g/./h"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g/h",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g/h"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-12-g-slash-dotdot-slash-h",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g/../h"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/h",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/h"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-13-g-semi-x-eq-1-slash-dot-slash-y",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g;x=1/./y"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g;x=1/y",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g;x=1/y"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-14-g-semi-x-eq-1-slash-dotdot-slash-y",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g;x=1/../y"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/y",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/y"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-15-g-query-y-slash-dot-slash-x",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g?y/./x"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g?y/./x",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g?y/./x"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-16-g-query-y-slash-dotdot-slash-x",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g?y/../x"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g?y/../x",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g?y/../x"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-17-g-hash-s-slash-dot-slash-x",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g#s/./x"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g#s/./x",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g#s/./x"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-18-g-hash-s-slash-dotdot-slash-x",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "g#s/../x"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http://a/b/c/g#s/../x",
+                    "uri": {
+                        "ok": true,
+                        "value": "http://a/b/c/g#s/../x"
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        },
+        {
+            "id": "rfc3986-5.4.2-19-strict-http-g",
+            "fn": "rfc3986.resolve",
+            "args": {
+                "base": "http://a/b/c/d;p?q",
+                "reference": "http:g"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri_string": "http:g",
+                    "uri": {
+                        "ok": false,
+                        "error": "SyntaxError",
+                        "message": "The uri `http:g` is invalid for the `http` scheme."
+                    }
+                }
+            },
+            "source": "RFC 3986 §5.4.2"
+        }
+    ]
+}

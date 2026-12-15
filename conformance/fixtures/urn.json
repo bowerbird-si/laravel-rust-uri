@@ -1,0 +1,293 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        }
+    },
+    "group": "urn",
+    "cases": [
+        {
+            "id": "urn-new-basic",
+            "fn": "urn.new",
+            "args": {
+                "urn": "urn:example:animal:ferret:nose"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "urn:example:animal:ferret:nose",
+                    "rfc2141": "urn:example:animal:ferret:nose",
+                    "display": "urn:example:animal:ferret:nose",
+                    "nid": "example",
+                    "nss": "animal:ferret:nose",
+                    "r_component": null,
+                    "q_component": null,
+                    "f_component": null,
+                    "has_r": false,
+                    "has_q": false,
+                    "has_f": false,
+                    "has_optional": false,
+                    "components": {
+                        "scheme": "urn",
+                        "nid": "example",
+                        "nss": "animal:ferret:nose",
+                        "r_component": null,
+                        "q_component": null,
+                        "f_component": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "urn-new-with-rqf-components",
+            "fn": "urn.new",
+            "args": {
+                "urn": "urn:example:a123,z456?+abc?=xyz#789"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "urn:example:a123,z456?+abc?=xyz#789",
+                    "rfc2141": "urn:example:a123,z456",
+                    "display": "urn:example:a123,z456?+abc?=xyz#789",
+                    "nid": "example",
+                    "nss": "a123,z456",
+                    "r_component": "abc",
+                    "q_component": "xyz",
+                    "f_component": "789",
+                    "has_r": true,
+                    "has_q": true,
+                    "has_f": true,
+                    "has_optional": true,
+                    "components": {
+                        "scheme": "urn",
+                        "nid": "example",
+                        "nss": "a123,z456",
+                        "r_component": "abc",
+                        "q_component": "xyz",
+                        "f_component": "789"
+                    }
+                }
+            }
+        },
+        {
+            "id": "urn-new-invalid-short-nid-rejected",
+            "fn": "urn.new",
+            "args": {
+                "urn": "urn:a:123"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The URN is malformed, the NID is invalid."
+            }
+        },
+        {
+            "id": "urn-new-invalid-hyphen-nid-rejected",
+            "fn": "urn.new",
+            "args": {
+                "urn": "urn:-bad:123"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The URN string is invalid."
+            }
+        },
+        {
+            "id": "urn-parse-invalid-returns-null",
+            "fn": "urn.parse",
+            "args": {
+                "urn": "https://example.com"
+            },
+            "out": {
+                "ok": true,
+                "value": null
+            }
+        },
+        {
+            "id": "urn-from-rfc2141",
+            "fn": "urn.from_rfc2141",
+            "args": {
+                "nid": "ISBN",
+                "nss": "0-486-27557-4"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "urn:ISBN:0-486-27557-4",
+                    "rfc2141": "urn:ISBN:0-486-27557-4",
+                    "display": "urn:ISBN:0-486-27557-4",
+                    "nid": "ISBN",
+                    "nss": "0-486-27557-4",
+                    "r_component": null,
+                    "q_component": null,
+                    "f_component": null,
+                    "has_r": false,
+                    "has_q": false,
+                    "has_f": false,
+                    "has_optional": false,
+                    "components": {
+                        "scheme": "urn",
+                        "nid": "ISBN",
+                        "nss": "0-486-27557-4",
+                        "r_component": null,
+                        "q_component": null,
+                        "f_component": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "urn-from-components",
+            "fn": "urn.from_components",
+            "args": {
+                "components": {
+                    "scheme": "urn",
+                    "path": "example:doc:1",
+                    "query": "+res=1?=q=2",
+                    "fragment": "sec1"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "urn:example:doc:1?+res=1?=q=2#sec1",
+                    "rfc2141": "urn:example:doc:1",
+                    "display": "urn:example:doc:1?+res=1?=q=2#sec1",
+                    "nid": "example",
+                    "nss": "doc:1",
+                    "r_component": "res=1",
+                    "q_component": "q=2",
+                    "f_component": "sec1",
+                    "has_r": true,
+                    "has_q": true,
+                    "has_f": true,
+                    "has_optional": true,
+                    "components": {
+                        "scheme": "urn",
+                        "nid": "example",
+                        "nss": "doc:1",
+                        "r_component": "res=1",
+                        "q_component": "q=2",
+                        "f_component": "sec1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "urn-modify-components",
+            "fn": "urn.modify",
+            "args": {
+                "urn": "urn:example:doc:1",
+                "ops": [
+                    {
+                        "op": "r",
+                        "value": "r1"
+                    },
+                    {
+                        "op": "q",
+                        "value": "q1"
+                    },
+                    {
+                        "op": "f",
+                        "value": "f1"
+                    },
+                    {
+                        "op": "nid",
+                        "value": "ietf"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "urn:ietf:doc:1?+r1?=q1#f1",
+                    "rfc2141": "urn:ietf:doc:1",
+                    "display": "urn:ietf:doc:1?+r1?=q1#f1",
+                    "nid": "ietf",
+                    "nss": "doc:1",
+                    "r_component": "r1",
+                    "q_component": "q1",
+                    "f_component": "f1",
+                    "has_r": true,
+                    "has_q": true,
+                    "has_f": true,
+                    "has_optional": true,
+                    "components": {
+                        "scheme": "urn",
+                        "nid": "ietf",
+                        "nss": "doc:1",
+                        "r_component": "r1",
+                        "q_component": "q1",
+                        "f_component": "f1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "urn-normalize-case-and-percent",
+            "fn": "urn.normalize",
+            "args": {
+                "urn": "URN:EXAMPLE:a%2fb%7ec?+R1?=Q1#F1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "urn:example:a%2Fb~c?+R1?=Q1#F1",
+                    "rfc2141": "urn:example:a%2Fb~c",
+                    "display": "urn:example:a%2Fb~c?+R1?=Q1#F1",
+                    "nid": "example",
+                    "nss": "a%2Fb~c",
+                    "r_component": "R1",
+                    "q_component": "Q1",
+                    "f_component": "F1",
+                    "has_r": true,
+                    "has_q": true,
+                    "has_f": true,
+                    "has_optional": true,
+                    "components": {
+                        "scheme": "urn",
+                        "nid": "example",
+                        "nss": "a%2Fb~c",
+                        "r_component": "R1",
+                        "q_component": "Q1",
+                        "f_component": "F1"
+                    }
+                }
+            }
+        },
+        {
+            "id": "urn-equals-component-modes",
+            "fn": "urn.equals",
+            "args": {
+                "urn": "URN:Example:a123?+r1?=q1#f1",
+                "other": "urn:example:a123?+r2?=q2#f2"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "exclude_components": true,
+                    "include_components": false
+                }
+            }
+        },
+        {
+            "id": "urn-resolve-with-template",
+            "fn": "urn.resolve",
+            "args": {
+                "urn": "urn:isbn:0451450523?+r=1?=q=2#p3",
+                "template": "https://resolver.example.com/{nid}/{nss}{?q}"
+            },
+            "out": {
+                "ok": true,
+                "value": "https://resolver.example.com/isbn/0451450523"
+            }
+        }
+    ]
+}

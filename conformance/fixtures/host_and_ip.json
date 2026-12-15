@@ -1,0 +1,748 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        }
+    },
+    "group": "host_and_ip",
+    "cases": [
+        {
+            "id": "host-domain-ascii",
+            "fn": "host.inspect",
+            "args": {
+                "host": "Example.COM"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "Example.COM",
+                    "type": "RegisteredName",
+                    "format": "Ascii",
+                    "ascii": "example.com",
+                    "unicode": "example.com",
+                    "percent_encoded": "example.com",
+                    "is_domain": true,
+                    "is_ipv4": false,
+                    "is_ipv6": false,
+                    "is_ipvfuture": false,
+                    "is_ip": false,
+                    "is_registered_name": true,
+                    "has_zone_id": false,
+                    "ip_version": null,
+                    "ip_value": null
+                }
+            }
+        },
+        {
+            "id": "host-domain-unicode",
+            "fn": "host.inspect",
+            "args": {
+                "host": "café.example.com"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "café.example.com",
+                    "type": "RegisteredName",
+                    "format": "Unicode",
+                    "ascii": "xn--caf-dma.example.com",
+                    "unicode": "café.example.com",
+                    "percent_encoded": "caf%C3%A9.example.com",
+                    "is_domain": true,
+                    "is_ipv4": false,
+                    "is_ipv6": false,
+                    "is_ipvfuture": false,
+                    "is_ip": false,
+                    "is_registered_name": true,
+                    "has_zone_id": false,
+                    "ip_version": null,
+                    "ip_value": null
+                }
+            }
+        },
+        {
+            "id": "host-domain-punycode",
+            "fn": "host.inspect",
+            "args": {
+                "host": "xn--caf-dma.example.com"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "xn--caf-dma.example.com",
+                    "type": "RegisteredName",
+                    "format": "Ascii",
+                    "ascii": "xn--caf-dma.example.com",
+                    "unicode": "café.example.com",
+                    "percent_encoded": "caf%C3%A9.example.com",
+                    "is_domain": true,
+                    "is_ipv4": false,
+                    "is_ipv6": false,
+                    "is_ipvfuture": false,
+                    "is_ip": false,
+                    "is_registered_name": true,
+                    "has_zone_id": false,
+                    "ip_version": null,
+                    "ip_value": null
+                }
+            }
+        },
+        {
+            "id": "host-percent-encoded-regname",
+            "fn": "host.inspect",
+            "args": {
+                "host": "caf%c3%a9.example.com"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "caf%c3%a9.example.com",
+                    "type": "RegisteredName",
+                    "format": "Ascii",
+                    "ascii": "xn--caf-dma.example.com",
+                    "unicode": "caf%C3%A9.example.com",
+                    "percent_encoded": "caf%C3%A9.example.com",
+                    "is_domain": false,
+                    "is_ipv4": false,
+                    "is_ipv6": false,
+                    "is_ipvfuture": false,
+                    "is_ip": false,
+                    "is_registered_name": true,
+                    "has_zone_id": false,
+                    "ip_version": null,
+                    "ip_value": null
+                }
+            }
+        },
+        {
+            "id": "host-ipv4-canonical",
+            "fn": "host.inspect",
+            "args": {
+                "host": "127.0.0.1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "127.0.0.1",
+                    "type": "Ipv4",
+                    "format": "Ascii",
+                    "ascii": "127.0.0.1",
+                    "unicode": "127.0.0.1",
+                    "percent_encoded": "127.0.0.1",
+                    "is_domain": false,
+                    "is_ipv4": true,
+                    "is_ipv6": false,
+                    "is_ipvfuture": false,
+                    "is_ip": true,
+                    "is_registered_name": false,
+                    "has_zone_id": false,
+                    "ip_version": "4",
+                    "ip_value": "127.0.0.1"
+                }
+            }
+        },
+        {
+            "id": "host-ipv4-hex-regname",
+            "fn": "host.inspect",
+            "args": {
+                "host": "0x7f000001"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "0x7f000001",
+                    "type": "RegisteredName",
+                    "format": "Ascii",
+                    "ascii": "0x7f000001",
+                    "unicode": "0x7f000001",
+                    "percent_encoded": "0x7f000001",
+                    "is_domain": true,
+                    "is_ipv4": false,
+                    "is_ipv6": false,
+                    "is_ipvfuture": false,
+                    "is_ip": false,
+                    "is_registered_name": true,
+                    "has_zone_id": false,
+                    "ip_version": null,
+                    "ip_value": null
+                }
+            }
+        },
+        {
+            "id": "host-ipv6-basic",
+            "fn": "host.inspect",
+            "args": {
+                "host": "[2001:db8::1]"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "[2001:db8::1]",
+                    "type": "Ipv6",
+                    "format": "Ascii",
+                    "ascii": "[2001:db8::1]",
+                    "unicode": "[2001:db8::1]",
+                    "percent_encoded": "[2001:db8::1]",
+                    "is_domain": false,
+                    "is_ipv4": false,
+                    "is_ipv6": true,
+                    "is_ipvfuture": false,
+                    "is_ip": true,
+                    "is_registered_name": false,
+                    "has_zone_id": false,
+                    "ip_version": "6",
+                    "ip_value": "2001:db8::1"
+                }
+            }
+        },
+        {
+            "id": "host-ipv6-link-local-zone",
+            "fn": "host.inspect",
+            "args": {
+                "host": "[fe80::1%25eth0]"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "[fe80::1%25eth0]",
+                    "type": "Ipv6",
+                    "format": "Ascii",
+                    "ascii": "[fe80::1%25eth0]",
+                    "unicode": "[fe80::1%25eth0]",
+                    "percent_encoded": "[fe80::1%25eth0]",
+                    "is_domain": false,
+                    "is_ipv4": false,
+                    "is_ipv6": true,
+                    "is_ipvfuture": false,
+                    "is_ip": true,
+                    "is_registered_name": false,
+                    "has_zone_id": true,
+                    "ip_version": "6",
+                    "ip_value": "fe80::1%eth0"
+                }
+            }
+        },
+        {
+            "id": "host-ipv6-non-link-local-zone-rejected",
+            "fn": "host.inspect",
+            "args": {
+                "host": "[2001:db8::1%25eth0]"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The host [2001:db8::1%25eth0] is not a valid IP host."
+            }
+        },
+        {
+            "id": "host-ipvfuture",
+            "fn": "host.inspect",
+            "args": {
+                "host": "[v1.fe80::a+en1]"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "[v1.fe80::a+en1]",
+                    "type": "IpvFuture",
+                    "format": "Ascii",
+                    "ascii": "[v1.fe80::a+en1]",
+                    "unicode": "[v1.fe80::a+en1]",
+                    "percent_encoded": "[v1.fe80::a+en1]",
+                    "is_domain": false,
+                    "is_ipv4": false,
+                    "is_ipv6": false,
+                    "is_ipvfuture": true,
+                    "is_ip": true,
+                    "is_registered_name": false,
+                    "has_zone_id": false,
+                    "ip_version": "1",
+                    "ip_value": "fe80::a+en1"
+                }
+            }
+        },
+        {
+            "id": "host-ipvfuture-v4-rejected",
+            "fn": "host.inspect",
+            "args": {
+                "host": "[v4.127.0.0.1]"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The host [v4.127.0.0.1] is not a valid IPvFuture host."
+            }
+        },
+        {
+            "id": "host-empty",
+            "fn": "host.inspect",
+            "args": {
+                "host": ""
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "",
+                    "type": "RegisteredName",
+                    "format": "Ascii",
+                    "ascii": "",
+                    "unicode": "",
+                    "percent_encoded": "",
+                    "is_domain": false,
+                    "is_ipv4": false,
+                    "is_ipv6": false,
+                    "is_ipvfuture": false,
+                    "is_ip": false,
+                    "is_registered_name": true,
+                    "has_zone_id": false,
+                    "ip_version": null,
+                    "ip_value": null
+                }
+            }
+        },
+        {
+            "id": "host-null",
+            "fn": "host.inspect",
+            "args": {
+                "host": null
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": null,
+                    "type": "RegisteredName",
+                    "format": "Ascii",
+                    "ascii": null,
+                    "unicode": null,
+                    "percent_encoded": null,
+                    "is_domain": true,
+                    "is_ipv4": false,
+                    "is_ipv6": false,
+                    "is_ipvfuture": false,
+                    "is_ip": false,
+                    "is_registered_name": true,
+                    "has_zone_id": false,
+                    "ip_version": null,
+                    "ip_value": null
+                }
+            }
+        },
+        {
+            "id": "host-invalid-space",
+            "fn": "host.is_valid",
+            "args": {
+                "host": "bad host.example"
+            },
+            "out": {
+                "ok": true,
+                "value": false
+            }
+        },
+        {
+            "id": "host-invalid-unclosed-bracket",
+            "fn": "host.is_valid",
+            "args": {
+                "host": "[::1"
+            },
+            "out": {
+                "ok": true,
+                "value": false
+            }
+        },
+        {
+            "id": "host-invalid-underscore-not-domain",
+            "fn": "host.inspect",
+            "args": {
+                "host": "my_service.example.com"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "value": "my_service.example.com",
+                    "type": "RegisteredName",
+                    "format": "Ascii",
+                    "ascii": "my_service.example.com",
+                    "unicode": "my_service.example.com",
+                    "percent_encoded": "my_service.example.com",
+                    "is_domain": false,
+                    "is_ipv4": false,
+                    "is_ipv6": false,
+                    "is_ipvfuture": false,
+                    "is_ip": false,
+                    "is_registered_name": true,
+                    "has_zone_id": false,
+                    "ip_version": null,
+                    "ip_value": null
+                }
+            }
+        },
+        {
+            "id": "idna-to-ascii-german-sharp-s-default",
+            "fn": "idna.to_ascii",
+            "args": {
+                "domain": "faß.example.com",
+                "option": "default"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "domain": "xn--fa-hia.example.com",
+                    "has_errors": false,
+                    "errors": [],
+                    "transitional_different": true
+                }
+            }
+        },
+        {
+            "id": "idna-to-ascii-german-sharp-s-transitional",
+            "fn": "idna.to_ascii",
+            "args": {
+                "domain": "faß.example.com",
+                "option": "transitional"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "domain": "fass.example.com",
+                    "has_errors": false,
+                    "errors": [],
+                    "transitional_different": true
+                }
+            }
+        },
+        {
+            "id": "idna-to-ascii-invalid-leading-hyphen",
+            "fn": "idna.to_ascii",
+            "args": {
+                "domain": "-bad.example.com",
+                "option": "idna2008"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "domain": "-bad.example.com",
+                    "has_errors": false,
+                    "errors": [],
+                    "transitional_different": false
+                }
+            }
+        },
+        {
+            "id": "idna-to-unicode-punycode",
+            "fn": "idna.to_unicode",
+            "args": {
+                "domain": "xn--caf-dma.example.com"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "domain": "café.example.com",
+                    "has_errors": false,
+                    "errors": [],
+                    "is_idn": true
+                }
+            }
+        },
+        {
+            "id": "idna-to-unicode-ascii",
+            "fn": "idna.to_unicode",
+            "args": {
+                "domain": "example.com"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "domain": "example.com",
+                    "has_errors": false,
+                    "errors": [],
+                    "is_idn": false
+                }
+            }
+        },
+        {
+            "id": "ipv4-canonical",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "192.0.2.1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": true,
+                    "decimal": "192.0.2.1",
+                    "octal": "0300.0000.0002.0001",
+                    "hexadecimal": "0xc0021",
+                    "ipv6_6to4": "[2002:c000:0201::]",
+                    "ipv6_mapped": "[::ffff:192.0.2.1]"
+                }
+            }
+        },
+        {
+            "id": "ipv4-loopback-canonical",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "127.0.0.1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": true,
+                    "decimal": "127.0.0.1",
+                    "octal": "0177.0000.0000.0001",
+                    "hexadecimal": "0x7f001",
+                    "ipv6_6to4": "[2002:7f00:0001::]",
+                    "ipv6_mapped": "[::ffff:127.0.0.1]"
+                }
+            }
+        },
+        {
+            "id": "ipv4-decimal-int",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "2130706433"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": true,
+                    "decimal": "127.0.0.1",
+                    "octal": "0177.0000.0000.0001",
+                    "hexadecimal": "0x7f001",
+                    "ipv6_6to4": "[2002:7f00:0001::]",
+                    "ipv6_mapped": "[::ffff:127.0.0.1]"
+                }
+            }
+        },
+        {
+            "id": "ipv4-hex-single",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "0x7f000001"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": true,
+                    "decimal": "127.0.0.1",
+                    "octal": "0177.0000.0000.0001",
+                    "hexadecimal": "0x7f001",
+                    "ipv6_6to4": "[2002:7f00:0001::]",
+                    "ipv6_mapped": "[::ffff:127.0.0.1]"
+                }
+            }
+        },
+        {
+            "id": "ipv4-octal-loopback",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "0177.0.0.1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": true,
+                    "decimal": "127.0.0.1",
+                    "octal": "0177.0000.0000.0001",
+                    "hexadecimal": "0x7f001",
+                    "ipv6_6to4": "[2002:7f00:0001::]",
+                    "ipv6_mapped": "[::ffff:127.0.0.1]"
+                }
+            }
+        },
+        {
+            "id": "ipv4-two-part-short",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "127.1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": true,
+                    "decimal": "127.0.0.1",
+                    "octal": "0177.0000.0000.0001",
+                    "hexadecimal": "0x7f001",
+                    "ipv6_6to4": "[2002:7f00:0001::]",
+                    "ipv6_mapped": "[::ffff:127.0.0.1]"
+                }
+            }
+        },
+        {
+            "id": "ipv4-trailing-dot",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "127.0.0.1."
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": true,
+                    "decimal": "127.0.0.1",
+                    "octal": "0177.0000.0000.0001",
+                    "hexadecimal": "0x7f001",
+                    "ipv6_6to4": "[2002:7f00:0001::]",
+                    "ipv6_mapped": "[::ffff:127.0.0.1]"
+                }
+            }
+        },
+        {
+            "id": "ipv4-mapped-ipv6",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "[::ffff:127.0.0.1]"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": true,
+                    "decimal": "127.0.0.1",
+                    "octal": "0177.0000.0000.0001",
+                    "hexadecimal": "0x7f001",
+                    "ipv6_6to4": "[2002:7f00:0001::]",
+                    "ipv6_mapped": "[::ffff:127.0.0.1]"
+                }
+            }
+        },
+        {
+            "id": "ipv4-6to4-ipv6",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "[2002:c000:0201::]"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": true,
+                    "decimal": "192.0.2.1",
+                    "octal": "0300.0000.0002.0001",
+                    "hexadecimal": "0xc0021",
+                    "ipv6_6to4": "[2002:c000:0201::]",
+                    "ipv6_mapped": "[::ffff:192.0.2.1]"
+                }
+            }
+        },
+        {
+            "id": "ipv4-overflow-not-ip",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "256.0.0.1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": false,
+                    "decimal": null,
+                    "octal": null,
+                    "hexadecimal": null,
+                    "ipv6_6to4": null,
+                    "ipv6_mapped": null
+                }
+            }
+        },
+        {
+            "id": "ipv4-domain-not-ip",
+            "fn": "ipv4.convert",
+            "args": {
+                "host": "example.com"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv4": false,
+                    "decimal": null,
+                    "octal": null,
+                    "hexadecimal": null,
+                    "ipv6_6to4": null,
+                    "ipv6_mapped": null
+                }
+            }
+        },
+        {
+            "id": "ipv6-compress-and-expand",
+            "fn": "ipv6.convert",
+            "args": {
+                "host": "[2001:0db8:0000:0000:0000:0000:0000:0001]"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv6": true,
+                    "compress": "[2001:db8::1]",
+                    "expand": "[2001:0db8:0000:0000:0000:0000:0000:0001]",
+                    "normalize": "[2001:0db8:0000:0000:0000:0000:0000:0001]"
+                }
+            }
+        },
+        {
+            "id": "ipv6-loopback-zone-rejected",
+            "fn": "ipv6.convert",
+            "args": {
+                "host": "[::1%25lo]"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv6": false,
+                    "compress": "[::1%25lo]",
+                    "expand": "[::1%25lo]",
+                    "normalize": "[::1%25lo]"
+                }
+            }
+        },
+        {
+            "id": "ipv6-link-local-zone",
+            "fn": "ipv6.convert",
+            "args": {
+                "host": "[fe80:0000:0000:0000:0000:0000:0000:0001%25eth0]"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_ipv6": true,
+                    "compress": "[fe80::1%25eth0]",
+                    "expand": "[fe80:0000:0000:0000:0000:0000:0000:0001%25eth0]",
+                    "normalize": "[fe80:0000:0000:0000:0000:0000:0000:0001%25eth0]"
+                }
+            }
+        },
+        {
+            "id": "ipv6-compress-ip",
+            "fn": "ipv6.compress_ip",
+            "args": {
+                "ip": "2001:0db8:0000:0000::0001"
+            },
+            "out": {
+                "ok": true,
+                "value": "2001:db8::1"
+            }
+        },
+        {
+            "id": "ipv6-expand-ip",
+            "fn": "ipv6.expand_ip",
+            "args": {
+                "ip": "2001:db8::1"
+            },
+            "out": {
+                "ok": true,
+                "value": "2001:0db8:0000:0000:0000:0000:0000:0001"
+            }
+        },
+        {
+            "id": "ipv6-compress-ip-invalid",
+            "fn": "ipv6.compress_ip",
+            "args": {
+                "ip": "not-an-ip"
+            },
+            "out": {
+                "ok": false,
+                "error": "ValueError",
+                "message": "The submitted IP is not a valid IPv6 address."
+            }
+        }
+    ]
+}

@@ -1,0 +1,31 @@
+{
+  "cases": [
+    {"id": "encoder-user-encode", "fn": "encoder.encode_user", "args": {"value": "alice:bob/100%"}},
+    {"id": "encoder-user-normalize", "fn": "encoder.normalize_user", "args": {"value": "alice%7e%2f%3a"}},
+    {"id": "encoder-user-is-encoded-true", "fn": "encoder.is_user_encoded", "args": {"value": "alice%3Abob"}},
+    {"id": "encoder-user-is-encoded-false", "fn": "encoder.is_user_encoded", "args": {"value": "alice:bob"}},
+    {"id": "encoder-password-encode-preserves-colon", "fn": "encoder.encode_password", "args": {"value": "p:a@s/s%20%ZZ"}},
+    {"id": "encoder-password-normalize", "fn": "encoder.normalize_password", "args": {"value": "p%61ss%3a%2f"}},
+    {"id": "encoder-userinfo-encode", "fn": "encoder.encode_userinfo", "args": {"value": "user@name:pa:ss/word"}},
+    {"id": "encoder-userinfo-normalize", "fn": "encoder.normalize_userinfo", "args": {"value": "user%7e:pass%2f"}},
+    {"id": "encoder-userinfo-is-encoded", "fn": "encoder.is_userinfo_encoded", "args": {"value": "user:pa:ss%2F"}},
+    {"id": "encoder-path-encode", "fn": "encoder.encode_path", "args": {"value": "/caf\u00e9/a b?c#d%20%2g"}},
+    {"id": "encoder-path-decode", "fn": "encoder.decode_path", "args": {"value": "/a%20b%2Fc%3Fd%23e%7Ef"}},
+    {"id": "encoder-path-normalize", "fn": "encoder.normalize_path", "args": {"value": "/%7euser/%61%2f%3f"}},
+    {"id": "encoder-path-is-encoded-true", "fn": "encoder.is_path_encoded", "args": {"value": "/a:b@c/d%20e"}},
+    {"id": "encoder-path-is-encoded-false", "fn": "encoder.is_path_encoded", "args": {"value": "/a b"}},
+    {"id": "encoder-query-encode", "fn": "encoder.encode_query_or_fragment", "args": {"value": "a=1&b=hello world&c=%20&d=%ZZ"}},
+    {"id": "encoder-query-key-value", "fn": "encoder.encode_query_key_value", "args": {"value": "a=b&c=d e+f"}},
+    {"id": "encoder-query-decode", "fn": "encoder.decode_query", "args": {"value": "a=%20%26%3D%23%C3%A9"}},
+    {"id": "encoder-query-normalize", "fn": "encoder.normalize_query", "args": {"value": "k=%7e%2f%3d"}},
+    {"id": "encoder-query-is-encoded", "fn": "encoder.is_query_encoded", "args": {"value": "a=1&b=2/3?4"}},
+    {"id": "encoder-fragment-decode", "fn": "encoder.decode_fragment", "args": {"value": "sec%20%23%C3%A9"}},
+    {"id": "encoder-fragment-normalize", "fn": "encoder.normalize_fragment", "args": {"value": "sec%7e%23"}},
+    {"id": "encoder-fragment-is-encoded", "fn": "encoder.is_fragment_encoded", "args": {"value": "sec/1?2"}},
+    {"id": "encoder-host-normalize-domain", "fn": "encoder.normalize_host", "args": {"value": "Example%2ECom"}},
+    {"id": "encoder-host-normalize-ipv6", "fn": "encoder.normalize_host", "args": {"value": "[2001:DB8::1]"}},
+    {"id": "encoder-decode-all", "fn": "encoder.decode_all", "args": {"value": "%2F%3F%23%20%C3%A9"}},
+    {"id": "encoder-decode-necessary", "fn": "encoder.decode_necessary", "args": {"value": "%2F%3F%23%20%7e%C3%A9"}},
+    {"id": "encoder-decode-unreserved", "fn": "encoder.decode_unreserved", "args": {"value": "%41%7a%30%2d%2e%5f%7e%2f"}}
+  ]
+}

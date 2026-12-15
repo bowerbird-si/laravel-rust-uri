@@ -1,0 +1,564 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        }
+    },
+    "group": "uri_string",
+    "cases": [
+        {
+            "id": "uristring-parse-full-http",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "https://user:pass@example.com:8443/a/b?k=v#frag"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": "https",
+                    "user": "user",
+                    "pass": "pass",
+                    "host": "example.com",
+                    "port": 8443,
+                    "path": "/a/b",
+                    "query": "k=v",
+                    "fragment": "frag"
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-empty",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": ""
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": null,
+                    "user": null,
+                    "pass": null,
+                    "host": null,
+                    "port": null,
+                    "path": "",
+                    "query": null,
+                    "fragment": null
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-shortcuts-query-frag",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "?#"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": null,
+                    "user": null,
+                    "pass": null,
+                    "host": null,
+                    "port": null,
+                    "path": "",
+                    "query": "",
+                    "fragment": ""
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-shortcuts-triple-slash",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "///"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": null,
+                    "user": null,
+                    "pass": null,
+                    "host": "",
+                    "port": null,
+                    "path": "/",
+                    "query": null,
+                    "fragment": null
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-network-path",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "//example.com/path"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": null,
+                    "user": null,
+                    "pass": null,
+                    "host": "example.com",
+                    "port": null,
+                    "path": "/path",
+                    "query": null,
+                    "fragment": null
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-ipv6-zone",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "http://[fe80::1%25eth0]:8080/status"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": "http",
+                    "user": null,
+                    "pass": null,
+                    "host": "[fe80::1%25eth0]",
+                    "port": 8080,
+                    "path": "/status",
+                    "query": null,
+                    "fragment": null
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-ipvfuture",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "http://[v1.fe80::a+en1]/index"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": "http",
+                    "user": null,
+                    "pass": null,
+                    "host": "[v1.fe80::a+en1]",
+                    "port": null,
+                    "path": "/index",
+                    "query": null,
+                    "fragment": null
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-leading-zero-port",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "http://example.com:0080/a"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": "http",
+                    "user": null,
+                    "pass": null,
+                    "host": "example.com",
+                    "port": 80,
+                    "path": "/a",
+                    "query": null,
+                    "fragment": null
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-zero-port",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "http://example.com:000/a"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": "http",
+                    "user": null,
+                    "pass": null,
+                    "host": "example.com",
+                    "port": 0,
+                    "path": "/a",
+                    "query": null,
+                    "fragment": null
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-invalid-control-char",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "http://example.com/\u0007"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `http://example.com/\u0007` contains invalid characters"
+            }
+        },
+        {
+            "id": "uristring-parse-invalid-scheme-digit",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "1http://example.com"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `1http://example.com` contains an invalid scheme"
+            }
+        },
+        {
+            "id": "uristring-parse-invalid-colon-first-segment",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "foo:bar/baz"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "scheme": "foo",
+                    "user": null,
+                    "pass": null,
+                    "host": null,
+                    "port": null,
+                    "path": "bar/baz",
+                    "query": null,
+                    "fragment": null
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-invalid-leading-colon",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": ":example.com"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `:example.com` contains an invalid path."
+            }
+        },
+        {
+            "id": "uristring-parse-invalid-port-alpha",
+            "fn": "uri_string.parse",
+            "args": {
+                "uri": "http://example.com:abc/"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The port `abc` is invalid"
+            }
+        },
+        {
+            "id": "uristring-parse-authority-userinfo-port",
+            "fn": "uri_string.parse_authority",
+            "args": {
+                "authority": "alice:s3cr3t@example.com:8080"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "user": "alice",
+                    "pass": "s3cr3t",
+                    "host": "example.com",
+                    "port": 8080
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-authority-double-at-rejected",
+            "fn": "uri_string.parse_authority",
+            "args": {
+                "authority": "evil.test@good.example@real.example"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "Host `good.example@real.example` is invalid : the IP host is malformed"
+            }
+        },
+        {
+            "id": "uristring-parse-authority-empty",
+            "fn": "uri_string.parse_authority",
+            "args": {
+                "authority": ""
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "user": null,
+                    "pass": null,
+                    "host": "",
+                    "port": null
+                }
+            }
+        },
+        {
+            "id": "uristring-parse-authority-null",
+            "fn": "uri_string.parse_authority",
+            "args": {
+                "authority": null
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "user": null,
+                    "pass": null,
+                    "host": null,
+                    "port": null
+                }
+            }
+        },
+        {
+            "id": "uristring-build-full",
+            "fn": "uri_string.build",
+            "args": {
+                "components": {
+                    "scheme": "https",
+                    "user": "u",
+                    "pass": "p",
+                    "host": "example.com",
+                    "port": 8443,
+                    "path": "/x",
+                    "query": "a=1",
+                    "fragment": "top"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": "https://u:p@example.com:8443/x?a=1#top"
+            }
+        },
+        {
+            "id": "uristring-build-authority-no-host-with-port-err",
+            "fn": "uri_string.build_authority",
+            "args": {
+                "components": {
+                    "port": 80
+                }
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The port component must not be set if the host is not defined."
+            }
+        },
+        {
+            "id": "uristring-build-uri-authority-relative-path-err",
+            "fn": "uri_string.build_uri",
+            "args": {
+                "scheme": "http",
+                "authority": "example.com",
+                "path": "relative"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "If an authority is present the path must be empty or start with a `/`."
+            }
+        },
+        {
+            "id": "uristring-build-uri-no-auth-double-slash-err",
+            "fn": "uri_string.build_uri",
+            "args": {
+                "scheme": "http",
+                "authority": null,
+                "path": "//evil.test"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "If there is no authority the path `//evil.test` cannot start with a `//`."
+            }
+        },
+        {
+            "id": "uristring-normalize-case-and-dots",
+            "fn": "uri_string.normalize",
+            "args": {
+                "uri": "HTTP://Example.COM/a/b/../%7euser/%2e%2e/c?k=%61%2f#f%7e"
+            },
+            "out": {
+                "ok": true,
+                "value": "http://example.com/a/c?k=a%2F#f~"
+            }
+        },
+        {
+            "id": "uristring-normalize-idn-host",
+            "fn": "uri_string.normalize",
+            "args": {
+                "uri": "https://café.example.com/menu"
+            },
+            "out": {
+                "ok": true,
+                "value": "https://xn--caf-dma.example.com/menu"
+            }
+        },
+        {
+            "id": "uristring-normalize-protect-double-slash-path",
+            "fn": "uri_string.normalize",
+            "args": {
+                "uri": "foo:/.//bar/baz"
+            },
+            "out": {
+                "ok": true,
+                "value": "foo:/.//bar/baz"
+            }
+        },
+        {
+            "id": "uristring-normalize-authority",
+            "fn": "uri_string.normalize_authority",
+            "args": {
+                "authority": "User%7e:Pass%2f@EXAMPLE.COM:8080"
+            },
+            "out": {
+                "ok": true,
+                "value": "User~:Pass%2F@example.com:8080"
+            }
+        },
+        {
+            "id": "uristring-remove-dot-segments-overshoot",
+            "fn": "uri_string.remove_dot_segments",
+            "args": {
+                "path": "/a/../../b/./c/.."
+            },
+            "out": {
+                "ok": true,
+                "value": "/b/"
+            }
+        },
+        {
+            "id": "uristring-remove-dot-segments-lone-dot",
+            "fn": "uri_string.remove_dot_segments",
+            "args": {
+                "path": "."
+            },
+            "out": {
+                "ok": true,
+                "value": ""
+            }
+        },
+        {
+            "id": "uristring-remove-dot-segments-lone-dotdot",
+            "fn": "uri_string.remove_dot_segments",
+            "args": {
+                "path": ".."
+            },
+            "out": {
+                "ok": true,
+                "value": ""
+            }
+        },
+        {
+            "id": "uristring-resolve-empty-drops-base-fragment",
+            "fn": "uri_string.resolve",
+            "args": {
+                "uri": "",
+                "base_uri": "https://example.com/a/b?q=1#old"
+            },
+            "out": {
+                "ok": true,
+                "value": "https://example.com/a/b?q=1"
+            }
+        },
+        {
+            "id": "uristring-resolve-relative-without-base-err",
+            "fn": "uri_string.resolve",
+            "args": {
+                "uri": "a/b",
+                "base_uri": null
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The base URI must be an absolute URI or null; If the base URI is null the URI must be an absolute URI."
+            }
+        },
+        {
+            "id": "uristring-to-iri-string",
+            "fn": "uri_string.to_iri_string",
+            "args": {
+                "uri": "https://xn--caf-dma.example.com/hello%20world/%C3%A9?q=a%20b#s%C3%A9ction"
+            },
+            "out": {
+                "ok": true,
+                "value": "https://café.example.com/hello world/é?q=a b#séction"
+            }
+        },
+        {
+            "id": "uristring-contains-rfc3986-valid",
+            "fn": "uri_string.contains_rfc3986_chars",
+            "args": {
+                "uri": "https://example.com/a%20b?c=1#d"
+            },
+            "out": {
+                "ok": true,
+                "value": true
+            }
+        },
+        {
+            "id": "uristring-contains-rfc3986-unicode-false",
+            "fn": "uri_string.contains_rfc3986_chars",
+            "args": {
+                "uri": "https://example.com/café"
+            },
+            "out": {
+                "ok": true,
+                "value": false
+            }
+        },
+        {
+            "id": "uristring-contains-rfc3987-unicode-true",
+            "fn": "uri_string.contains_rfc3987_chars",
+            "args": {
+                "uri": "https://example.com/café"
+            },
+            "out": {
+                "ok": true,
+                "value": true
+            }
+        },
+        {
+            "id": "uristring-contains-rfc3987-space-false",
+            "fn": "uri_string.contains_rfc3987_chars",
+            "args": {
+                "uri": "https://example.com/a b"
+            },
+            "out": {
+                "ok": true,
+                "value": false
+            }
+        },
+        {
+            "id": "uristring-is-valid-scheme-valid",
+            "fn": "uri_string.is_valid_scheme",
+            "args": {
+                "scheme": "h2+custom-1.0"
+            },
+            "out": {
+                "ok": true,
+                "value": true
+            }
+        },
+        {
+            "id": "uristring-is-valid-scheme-invalid",
+            "fn": "uri_string.is_valid_scheme",
+            "args": {
+                "scheme": "1bad"
+            },
+            "out": {
+                "ok": true,
+                "value": false
+            }
+        }
+    ]
+}

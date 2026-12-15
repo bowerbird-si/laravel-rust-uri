@@ -1,0 +1,312 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        }
+    },
+    "group": "encoder",
+    "cases": [
+        {
+            "id": "encoder-user-encode",
+            "fn": "encoder.encode_user",
+            "args": {
+                "value": "alice:bob/100%"
+            },
+            "out": {
+                "ok": true,
+                "value": "alice%3Abob%2F100%25"
+            }
+        },
+        {
+            "id": "encoder-user-normalize",
+            "fn": "encoder.normalize_user",
+            "args": {
+                "value": "alice%7e%2f%3a"
+            },
+            "out": {
+                "ok": true,
+                "value": "alice~%2F%3A"
+            }
+        },
+        {
+            "id": "encoder-user-is-encoded-true",
+            "fn": "encoder.is_user_encoded",
+            "args": {
+                "value": "alice%3Abob"
+            },
+            "out": {
+                "ok": true,
+                "value": true
+            }
+        },
+        {
+            "id": "encoder-user-is-encoded-false",
+            "fn": "encoder.is_user_encoded",
+            "args": {
+                "value": "alice:bob"
+            },
+            "out": {
+                "ok": true,
+                "value": false
+            }
+        },
+        {
+            "id": "encoder-password-encode-preserves-colon",
+            "fn": "encoder.encode_password",
+            "args": {
+                "value": "p:a@s/s%20%ZZ"
+            },
+            "out": {
+                "ok": true,
+                "value": "p:a%40s%2Fs%20%25ZZ"
+            }
+        },
+        {
+            "id": "encoder-password-normalize",
+            "fn": "encoder.normalize_password",
+            "args": {
+                "value": "p%61ss%3a%2f"
+            },
+            "out": {
+                "ok": true,
+                "value": "pass%3A%2F"
+            }
+        },
+        {
+            "id": "encoder-userinfo-encode",
+            "fn": "encoder.encode_userinfo",
+            "args": {
+                "value": "user@name:pa:ss/word"
+            },
+            "out": {
+                "ok": true,
+                "value": "user%40name:pa:ss%2Fword"
+            }
+        },
+        {
+            "id": "encoder-userinfo-normalize",
+            "fn": "encoder.normalize_userinfo",
+            "args": {
+                "value": "user%7e:pass%2f"
+            },
+            "out": {
+                "ok": true,
+                "value": "user~:pass%2F"
+            }
+        },
+        {
+            "id": "encoder-userinfo-is-encoded",
+            "fn": "encoder.is_userinfo_encoded",
+            "args": {
+                "value": "user:pa:ss%2F"
+            },
+            "out": {
+                "ok": true,
+                "value": true
+            }
+        },
+        {
+            "id": "encoder-path-encode",
+            "fn": "encoder.encode_path",
+            "args": {
+                "value": "/café/a b?c#d%20%2g"
+            },
+            "out": {
+                "ok": true,
+                "value": "/caf%C3%A9/a%20b%3Fc%23d%20%252g"
+            }
+        },
+        {
+            "id": "encoder-path-decode",
+            "fn": "encoder.decode_path",
+            "args": {
+                "value": "/a%20b%2Fc%3Fd%23e%7Ef"
+            },
+            "out": {
+                "ok": true,
+                "value": "/a b%2Fc%3Fd%23e~f"
+            }
+        },
+        {
+            "id": "encoder-path-normalize",
+            "fn": "encoder.normalize_path",
+            "args": {
+                "value": "/%7euser/%61%2f%3f"
+            },
+            "out": {
+                "ok": true,
+                "value": "/~user/a%2F%3F"
+            }
+        },
+        {
+            "id": "encoder-path-is-encoded-true",
+            "fn": "encoder.is_path_encoded",
+            "args": {
+                "value": "/a:b@c/d%20e"
+            },
+            "out": {
+                "ok": true,
+                "value": true
+            }
+        },
+        {
+            "id": "encoder-path-is-encoded-false",
+            "fn": "encoder.is_path_encoded",
+            "args": {
+                "value": "/a b"
+            },
+            "out": {
+                "ok": true,
+                "value": false
+            }
+        },
+        {
+            "id": "encoder-query-encode",
+            "fn": "encoder.encode_query_or_fragment",
+            "args": {
+                "value": "a=1&b=hello world&c=%20&d=%ZZ"
+            },
+            "out": {
+                "ok": true,
+                "value": "a=1&b=hello%20world&c=%20&d=%25ZZ"
+            }
+        },
+        {
+            "id": "encoder-query-key-value",
+            "fn": "encoder.encode_query_key_value",
+            "args": {
+                "value": "a=b&c=d e+f"
+            },
+            "out": {
+                "ok": true,
+                "value": "a%3Db%26c%3Dd%20e%2Bf"
+            }
+        },
+        {
+            "id": "encoder-query-decode",
+            "fn": "encoder.decode_query",
+            "args": {
+                "value": "a=%20%26%3D%23%C3%A9"
+            },
+            "out": {
+                "ok": true,
+                "value": "a= %26%3D%23é"
+            }
+        },
+        {
+            "id": "encoder-query-normalize",
+            "fn": "encoder.normalize_query",
+            "args": {
+                "value": "k=%7e%2f%3d"
+            },
+            "out": {
+                "ok": true,
+                "value": "k=~%2F%3D"
+            }
+        },
+        {
+            "id": "encoder-query-is-encoded",
+            "fn": "encoder.is_query_encoded",
+            "args": {
+                "value": "a=1&b=2/3?4"
+            },
+            "out": {
+                "ok": true,
+                "value": true
+            }
+        },
+        {
+            "id": "encoder-fragment-decode",
+            "fn": "encoder.decode_fragment",
+            "args": {
+                "value": "sec%20%23%C3%A9"
+            },
+            "out": {
+                "ok": true,
+                "value": "sec %23é"
+            }
+        },
+        {
+            "id": "encoder-fragment-normalize",
+            "fn": "encoder.normalize_fragment",
+            "args": {
+                "value": "sec%7e%23"
+            },
+            "out": {
+                "ok": true,
+                "value": "sec~%23"
+            }
+        },
+        {
+            "id": "encoder-fragment-is-encoded",
+            "fn": "encoder.is_fragment_encoded",
+            "args": {
+                "value": "sec/1?2"
+            },
+            "out": {
+                "ok": true,
+                "value": true
+            }
+        },
+        {
+            "id": "encoder-host-normalize-domain",
+            "fn": "encoder.normalize_host",
+            "args": {
+                "value": "Example%2ECom"
+            },
+            "out": {
+                "ok": true,
+                "value": "example.com"
+            }
+        },
+        {
+            "id": "encoder-host-normalize-ipv6",
+            "fn": "encoder.normalize_host",
+            "args": {
+                "value": "[2001:DB8::1]"
+            },
+            "out": {
+                "ok": true,
+                "value": "[2001:0db8:0000:0000:0000:0000:0000:0001]"
+            }
+        },
+        {
+            "id": "encoder-decode-all",
+            "fn": "encoder.decode_all",
+            "args": {
+                "value": "%2F%3F%23%20%C3%A9"
+            },
+            "out": {
+                "ok": true,
+                "value": "/?# é"
+            }
+        },
+        {
+            "id": "encoder-decode-necessary",
+            "fn": "encoder.decode_necessary",
+            "args": {
+                "value": "%2F%3F%23%20%7e%C3%A9"
+            },
+            "out": {
+                "ok": true,
+                "value": "%2F?# %7Eé"
+            }
+        },
+        {
+            "id": "encoder-decode-unreserved",
+            "fn": "encoder.decode_unreserved",
+            "args": {
+                "value": "%41%7a%30%2d%2e%5f%7e%2f"
+            },
+            "out": {
+                "ok": true,
+                "value": "Az0-._~%2f"
+            }
+        }
+    ]
+}

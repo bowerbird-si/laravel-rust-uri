@@ -5,37 +5,443 @@ schema = 1
 [upstream]
 package = "league/uri"
 version = "7.10.1"
-commit = "c376d3a2e99e6dee74708116fa8424dbec77021b"     # the full commit SHA of that release
+commit = "c376d3a2e99e6dee74708116fa8424dbec77021b"
 license = "MIT"
 url = "https://github.com/thephpleague/uri"
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
 "league/uri" = "7.10.1"
+"league/uri-interfaces" = "7.10.1"
+"psr/http-factory" = "1.1.0"
+"psr/http-message" = "2.0"
 
 [regenerate]
-setup = "install-php-extensions @composer >/dev/null"
+setup = "install-php-extensions intl @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 323
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-15
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# ---------------------------------------------------------------------------
+# UriString (league/uri-interfaces)
+# ---------------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of league/uri"
+id = "uri_string.parse"
+upstream = "UriString::parse($uri)"
 status = "planned"
 core = true
+
+[[ability]]
+id = "uri_string.parse_authority"
+upstream = "UriString::parseAuthority($authority)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri_string.build"
+upstream = "UriString::build(), UriString::buildUri(), UriString::buildAuthority()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri_string.normalize"
+upstream = "UriString::normalize(), UriString::parseNormalized()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri_string.normalize_authority"
+upstream = "UriString::normalizeAuthority($authority)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri_string.resolve"
+upstream = "UriString::resolve($uri, $baseUri)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri_string.remove_dot_segments"
+upstream = "UriString::removeDotSegments($path)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri_string.to_iri_string"
+upstream = "UriString::toIriString($uri)"
+status = "planned"
+
+[[ability]]
+id = "uri_string.contains_rfc3986_chars"
+upstream = "UriString::containsRfc3986Chars($uri)"
+status = "planned"
+
+[[ability]]
+id = "uri_string.contains_rfc3987_chars"
+upstream = "UriString::containsRfc3987Chars($uri)"
+status = "planned"
+
+[[ability]]
+id = "uri_string.is_valid_scheme"
+upstream = "UriString::isValidScheme($scheme)"
+status = "planned"
+
+# ---------------------------------------------------------------------------
+# Encoder (league/uri-interfaces)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "encoder.userinfo"
+upstream = "Encoder::encode/normalize/isEncoded for User, Password, UserInfo"
+status = "planned"
+
+[[ability]]
+id = "encoder.path"
+upstream = "Encoder::encodePath(), decodePath(), normalizePath(), isPathEncoded()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "encoder.query_fragment"
+upstream = "Encoder::encodeQueryOrFragment(), encodeQueryKeyValue(), decode/normalize/isEncoded for Query & Fragment"
+status = "planned"
+core = true
+
+[[ability]]
+id = "encoder.host"
+upstream = "Encoder::normalizeHost($host)"
+status = "planned"
+
+[[ability]]
+id = "encoder.decode"
+upstream = "Encoder::decodeAll(), decodeNecessary(), decodeUnreservedCharacters()"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# HostRecord, IDNA, IPv4, IPv6 (league/uri-interfaces)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "host.parse"
+upstream = "HostRecord::from(), parse(), isValid(), HostType, HostFormat"
+status = "planned"
+core = true
+
+[[ability]]
+id = "host.classification"
+upstream = "HostRecord::isIpv4/isIpv6/isIpvFuture/isIp/isRegisteredName/isDomain, ipVersion(), ipValue(), hasZoneIdentifier()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "host.conversions"
+upstream = "HostRecord::toAscii(), toUnicode(), percentEncoded()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "idna.to_ascii"
+upstream = "Idna\\Converter::toAscii(), toAsciiOrFail(), Option, Result, Error"
+status = "planned"
+core = true
+
+[[ability]]
+id = "idna.to_unicode"
+upstream = "Idna\\Converter::toUnicode(), toUnicodeOrFail(), isIdn()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "ipv4.convert"
+upstream = "IPv4\\Converter::isIpv4(), toDecimal(), toOctal(), toHexadecimal()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "ipv4.ipv6_mapping"
+upstream = "IPv4\\Converter::toIPv6Using6to4(), toIPv6UsingMapping()"
+status = "planned"
+
+[[ability]]
+id = "ipv6.convert"
+upstream = "IPv6\\Converter::isIpv6(), compress(), compressIp(), expand(), expandIp(), normalize()"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# QueryString & KeyValuePair\Converter (league/uri-interfaces)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "query_string.parse"
+upstream = "QueryString::parse(), parseFromValue(), KeyValuePair\\Converter::toPairs()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "query_string.build"
+upstream = "QueryString::build(), buildFromPairs(), KeyValuePair\\Converter::toValue(), StringCoercionMode"
+status = "planned"
+core = true
+
+[[ability]]
+id = "query_string.extract"
+upstream = "QueryString::extract(), extractFromValue(), convert(), QueryExtractMode"
+status = "planned"
+
+[[ability]]
+id = "query_string.compose"
+upstream = "QueryString::compose(), composeFromValue(), QueryComposeMode"
+status = "planned"
+
+# ---------------------------------------------------------------------------
+# Uri (league/uri)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "uri.parse"
+upstream = "Uri::new(), tryNew(), parse($uri, $baseUri)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.from_components"
+upstream = "Uri::fromComponents(), toComponents()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.from_server"
+upstream = "Uri::fromServer($server)"
+status = "planned"
+
+[[ability]]
+id = "uri.from_template"
+upstream = "Uri::fromTemplate($template, $variables)"
+status = "planned"
+
+[[ability]]
+id = "uri.accessors"
+upstream = "Uri::getScheme/Authority/UserInfo/Username/Password/Host/UnicodeHost/Port/Path/Query/Fragment and host predicates"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.serializers"
+upstream = "Uri::toString(), toAsciiString(), toUnicodeString(), toDisplayString()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.modifiers"
+upstream = "Uri::withScheme/UserInfo/Username/Password/Host/Port/Path/Query/Fragment"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.scheme_validation"
+upstream = "Uri scheme-specific validation (http, https, ws, wss, ftp, blob, mailto, data, file, urn, about, javascript, ldap, telnet, vnc)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.normalize"
+upstream = "Uri::normalize()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.resolve"
+upstream = "Uri::resolve($uri)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.relativize"
+upstream = "Uri::relativize($uri)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.equals"
+upstream = "Uri::equals($uri, $mode), isSameDocument($uri), UriComparisonMode"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.origin"
+upstream = "Uri::getOrigin(), isSameOrigin($uri), isCrossOrigin($uri)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.classification"
+upstream = "Uri::isAbsolute(), isOpaque(), isNetworkPath(), isAbsolutePath(), isRelativePath()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.data"
+upstream = "Uri::fromData(), RFC 2397 data: validation, fromFileContents(), toFileContents()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.file_unix"
+upstream = "Uri::fromUnixPath(), toUnixPath(), isLocalFile()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.file_windows"
+upstream = "Uri::fromWindowsPath(), toWindowsPath()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "uri.file_rfc8089"
+upstream = "Uri::fromRfc8089(), toRfc8089()"
+status = "planned"
+
+# ---------------------------------------------------------------------------
+# Http & HttpFactory (league/uri)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "http.parse_and_build"
+upstream = "Http::new(), tryNew(), parse(), fromComponents(), fromServer(), fromTemplate(), HttpFactory::createUri()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "http.psr7_semantics"
+upstream = "Http PSR-7 empty-string defaults, port 0..=65535 validation, no-scheme empty-host rejection, // path collapse"
+status = "planned"
+core = true
+
+[[ability]]
+id = "http.modifiers"
+upstream = "Http::withScheme/UserInfo/Host/Port/Path/Query/Fragment"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Builder (league/uri)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "builder.build"
+upstream = "Builder fluent setters, reset(), build($baseUri)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "builder.validate"
+upstream = "Builder::validate($baseUri), guard($baseUri)"
+status = "planned"
+
+# ---------------------------------------------------------------------------
+# BaseUri, UriInfo, UriResolver (league/uri)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "base_uri.resolve_relativize"
+upstream = "BaseUri::from(), resolve(), relativize(), UriResolver"
+status = "planned"
+core = true
+
+[[ability]]
+id = "base_uri.info"
+upstream = "BaseUri / UriInfo origin, isCrossOrigin, isSameDocument (sorted query), hasIdn, hasIPv4, file helpers"
+status = "planned"
+
+# ---------------------------------------------------------------------------
+# UriScheme & SchemeType (league/uri)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "scheme.registry"
+upstream = "UriScheme::port(), type(), isWhatWgSpecial(), fromPort(), SchemeType"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# UriTemplate (RFC 6570) (league/uri)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "template.expand"
+upstream = "UriTemplate::expand(), expandOrFail() (RFC 6570 Levels 1-4)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "template.defaults"
+upstream = "UriTemplate::withDefaultVariables(), getDefaultVariables(), getVariableNames(), hasVariable()"
+status = "planned"
+
+[[ability]]
+id = "template.extract"
+upstream = "UriTemplate::extract(), extractOrFail(), match(), ExtractionResult, ExtractionErrorReason"
+status = "planned"
+core = true
+
+[[ability]]
+id = "template.extract_typed"
+upstream = "ExtractionResult typed getters (string, strings, integer, integers, float, floats, boolean, booleans, host, hosts)"
+status = "planned"
+
+# ---------------------------------------------------------------------------
+# Urn (RFC 8141 / RFC 2141) (league/uri)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "urn.parse"
+upstream = "Urn::new(), parse(), fromString(), fromComponents(), fromRfc2141()"
+status = "planned"
+core = true
+
+[[ability]]
+id = "urn.modifiers_and_serialize"
+upstream = "Urn::withNid/Nss/RComponent/QComponent/FComponent, toString(), toRfc2141(), toDisplayString(), toComponents()"
+status = "planned"
+
+[[ability]]
+id = "urn.normalize_compare_resolve"
+upstream = "Urn::normalize(), equals(UrnComparisonMode), resolve($template)"
+status = "planned"
+
+# ---------------------------------------------------------------------------
+# UrlPattern & UrlPatternBuilder (league/uri)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "url_pattern.parse_and_builder"
+upstream = "UrlPattern::from(), parse(), UrlPatternBuilder, PatternType"
+status = "planned"
+core = true
+
+[[ability]]
+id = "url_pattern.match_and_extract"
+upstream = "UrlPattern::match(), extract(), hasVariable(), MatchMode"
+status = "planned"
+core = true
+
+[[ability]]
+id = "url_pattern.result_typed"
+upstream = "UrlPattern\\Result, ComponentResult typed getters (string, integer, float, boolean)"
+status = "planned"

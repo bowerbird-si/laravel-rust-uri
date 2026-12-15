@@ -1,0 +1,1406 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        }
+    },
+    "group": "uri",
+    "cases": [
+        {
+            "id": "uri-new-http-full",
+            "fn": "uri.new",
+            "args": {
+                "uri": "HTTPS://user:pass@Example.COM:443/a/b?k=v#frag"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://user:pass@example.com/a/b?k=v#frag",
+                    "ascii": "https://user:pass@example.com/a/b?k=v#frag",
+                    "unicode": "https://user:pass@example.com/a/b?k=v#frag",
+                    "display": "https://user:pass@example.com/a/b?k=v#frag",
+                    "scheme": "https",
+                    "authority": "user:pass@example.com",
+                    "userinfo": "user:pass",
+                    "username": "user",
+                    "password": "pass",
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/a/b",
+                    "query": "k=v",
+                    "fragment": "frag",
+                    "origin": "https://example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": "user",
+                        "pass": "pass",
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/a/b",
+                        "query": "k=v",
+                        "fragment": "frag"
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-http-non-default-port",
+            "fn": "uri.new",
+            "args": {
+                "uri": "https://example.com:8443/api"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com:8443/api",
+                    "ascii": "https://example.com:8443/api",
+                    "unicode": "https://example.com:8443/api",
+                    "display": "https://example.com:8443/api",
+                    "scheme": "https",
+                    "authority": "example.com:8443",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": 8443,
+                    "path": "/api",
+                    "query": null,
+                    "fragment": null,
+                    "origin": "https://example.com:8443",
+                    "components": {
+                        "scheme": "https",
+                        "user": null,
+                        "pass": null,
+                        "host": "example.com",
+                        "port": 8443,
+                        "path": "/api",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-idn-unicode",
+            "fn": "uri.new",
+            "args": {
+                "uri": "https://café.example.com/menu/thé?q=1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://xn--caf-dma.example.com/menu/th%C3%A9?q=1",
+                    "ascii": "https://xn--caf-dma.example.com/menu/th%C3%A9?q=1",
+                    "unicode": "https://café.example.com/menu/th%C3%A9?q=1",
+                    "display": "https://café.example.com/menu/thé?q=1",
+                    "scheme": "https",
+                    "authority": "xn--caf-dma.example.com",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "xn--caf-dma.example.com",
+                    "unicode_host": "café.example.com",
+                    "port": null,
+                    "path": "/menu/th%C3%A9",
+                    "query": "q=1",
+                    "fragment": null,
+                    "origin": "https://xn--caf-dma.example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": null,
+                        "pass": null,
+                        "host": "xn--caf-dma.example.com",
+                        "port": null,
+                        "path": "/menu/th%C3%A9",
+                        "query": "q=1",
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-internal-space-encoded",
+            "fn": "uri.new",
+            "args": {
+                "uri": "https://example.com/hello world"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/hello%20world",
+                    "ascii": "https://example.com/hello%20world",
+                    "unicode": "https://example.com/hello%20world",
+                    "display": "https://example.com/hello world",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/hello%20world",
+                    "query": null,
+                    "fragment": null,
+                    "origin": "https://example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": null,
+                        "pass": null,
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/hello%20world",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-leading-space-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": " https://example.com/"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri ` https://example.com/` contains invalid characters"
+            }
+        },
+        {
+            "id": "uri-new-http-empty-host-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "http:///path"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `http:///path` is invalid for the `http` scheme."
+            }
+        },
+        {
+            "id": "uri-new-ws-with-fragment-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "wss://example.com/socket#bad"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `wss://example.com/socket#bad` is invalid for the `wss` scheme."
+            }
+        },
+        {
+            "id": "uri-new-ftp-with-query-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "ftp://example.com/file?bad=1"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `ftp://example.com/file?bad=1` is invalid for the `ftp` scheme."
+            }
+        },
+        {
+            "id": "uri-new-blob-valid",
+            "fn": "uri.new",
+            "args": {
+                "uri": "blob:https://example.com/550e8400-e29b-41d4-a716-446655440000"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "blob:https://example.com/550e8400-e29b-41d4-a716-446655440000",
+                    "ascii": "blob:https://example.com/550e8400-e29b-41d4-a716-446655440000",
+                    "unicode": "blob:https://example.com/550e8400-e29b-41d4-a716-446655440000",
+                    "display": "blob:https://example.com/550e8400-e29b-41d4-a716-446655440000",
+                    "scheme": "blob",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "https://example.com/550e8400-e29b-41d4-a716-446655440000",
+                    "query": null,
+                    "fragment": null,
+                    "origin": "https://example.com",
+                    "components": {
+                        "scheme": "blob",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "https://example.com/550e8400-e29b-41d4-a716-446655440000",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-blob-null-origin",
+            "fn": "uri.new",
+            "args": {
+                "uri": "blob:null/550e8400-e29b-41d4-a716-446655440000"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "blob:null/550e8400-e29b-41d4-a716-446655440000",
+                    "ascii": "blob:null/550e8400-e29b-41d4-a716-446655440000",
+                    "unicode": "blob:null/550e8400-e29b-41d4-a716-446655440000",
+                    "display": "blob:null/550e8400-e29b-41d4-a716-446655440000",
+                    "scheme": "blob",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "null/550e8400-e29b-41d4-a716-446655440000",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "blob",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "null/550e8400-e29b-41d4-a716-446655440000",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-blob-invalid-uuid-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "blob:https://example.com/not-a-uuid"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `blob:https://example.com/not-a-uuid` is invalid for the `blob` scheme."
+            }
+        },
+        {
+            "id": "uri-new-mailto-valid",
+            "fn": "uri.new",
+            "args": {
+                "uri": "mailto:alice@example.com?subject=Hello"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "mailto:alice@example.com?subject=Hello",
+                    "ascii": "mailto:alice@example.com?subject=Hello",
+                    "unicode": "mailto:alice@example.com?subject=Hello",
+                    "display": "mailto:alice@example.com?subject=Hello",
+                    "scheme": "mailto",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "alice@example.com",
+                    "query": "subject=Hello",
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "mailto",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "alice@example.com",
+                        "query": "subject=Hello",
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-mailto-invalid-fragment-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "mailto:alice@example.com#frag"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `mailto:alice@example.com#frag` is invalid for the `mailto` scheme."
+            }
+        },
+        {
+            "id": "uri-new-about-valid",
+            "fn": "uri.new",
+            "args": {
+                "uri": "about:blank"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "about:blank",
+                    "ascii": "about:blank",
+                    "unicode": "about:blank",
+                    "display": "about:blank",
+                    "scheme": "about",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "blank",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "about",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "blank",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-about-with-authority-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "about://example.com/blank"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `about://example.com/blank` is invalid for the `about` scheme."
+            }
+        },
+        {
+            "id": "uri-new-urn-valid",
+            "fn": "uri.new",
+            "args": {
+                "uri": "urn:example:animal:ferret:nose"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "urn:example:animal:ferret:nose",
+                    "ascii": "urn:example:animal:ferret:nose",
+                    "unicode": "urn:example:animal:ferret:nose",
+                    "display": "urn:example:animal:ferret:nose",
+                    "scheme": "urn",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "example:animal:ferret:nose",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "urn",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "example:animal:ferret:nose",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-urn-invalid-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "urn:x:bad"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `urn:x:bad` is invalid for the `urn` scheme."
+            }
+        },
+        {
+            "id": "uri-new-telnet-valid",
+            "fn": "uri.new",
+            "args": {
+                "uri": "telnet://example.com:23/"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "telnet://example.com/",
+                    "ascii": "telnet://example.com/",
+                    "unicode": "telnet://example.com/",
+                    "display": "telnet://example.com/",
+                    "scheme": "telnet",
+                    "authority": "example.com",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "telnet",
+                        "user": null,
+                        "pass": null,
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-new-telnet-path-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "telnet://example.com/sub"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `telnet://example.com/sub` is invalid for the `telnet` scheme."
+            }
+        },
+        {
+            "id": "uri-new-ldap-fragment-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "ldap://example.com/dc=example#frag"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The uri `ldap://example.com/dc=example#frag` is invalid for the `ldap` scheme."
+            }
+        },
+        {
+            "id": "uri-parse-with-base",
+            "fn": "uri.parse",
+            "args": {
+                "uri": "../docs/index.html",
+                "base_uri": "https://example.com/a/b/c"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/a/docs/index.html",
+                    "ascii": "https://example.com/a/docs/index.html",
+                    "unicode": "https://example.com/a/docs/index.html",
+                    "display": "https://example.com/a/docs/index.html",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/a/docs/index.html",
+                    "query": null,
+                    "fragment": null,
+                    "origin": "https://example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": null,
+                        "pass": null,
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/a/docs/index.html",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-parse-invalid-returns-null",
+            "fn": "uri.parse",
+            "args": {
+                "uri": "http://:80/"
+            },
+            "out": {
+                "ok": true,
+                "value": null
+            }
+        },
+        {
+            "id": "uri-from-components",
+            "fn": "uri.from_components",
+            "args": {
+                "components": {
+                    "scheme": "https",
+                    "user": "jane",
+                    "host": "example.com",
+                    "port": 8443,
+                    "path": "items",
+                    "query": "p=1"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://jane@example.com:8443/items?p=1",
+                    "ascii": "https://jane@example.com:8443/items?p=1",
+                    "unicode": "https://jane@example.com:8443/items?p=1",
+                    "display": "https://jane@example.com:8443/items?p=1",
+                    "scheme": "https",
+                    "authority": "jane@example.com:8443",
+                    "userinfo": "jane",
+                    "username": "jane",
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": 8443,
+                    "path": "/items",
+                    "query": "p=1",
+                    "fragment": null,
+                    "origin": "https://example.com:8443",
+                    "components": {
+                        "scheme": "https",
+                        "user": "jane",
+                        "pass": null,
+                        "host": "example.com",
+                        "port": 8443,
+                        "path": "/items",
+                        "query": "p=1",
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-from-server-basic-https",
+            "fn": "uri.from_server",
+            "args": {
+                "server": {
+                    "HTTPS": "on",
+                    "HTTP_HOST": "example.com:8443",
+                    "REQUEST_URI": "/orders?page=2",
+                    "QUERY_STRING": "page=2",
+                    "HTTP_AUTHORIZATION": "Basic amFuZTpzZWNyZXQ="
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://jane:secret@example.com:8443/orders?page=2",
+                    "ascii": "https://jane:secret@example.com:8443/orders?page=2",
+                    "unicode": "https://jane:secret@example.com:8443/orders?page=2",
+                    "display": "https://jane:secret@example.com:8443/orders?page=2",
+                    "scheme": "https",
+                    "authority": "jane:secret@example.com:8443",
+                    "userinfo": "jane:secret",
+                    "username": "jane",
+                    "password": "secret",
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": 8443,
+                    "path": "/orders",
+                    "query": "page=2",
+                    "fragment": null,
+                    "origin": "https://example.com:8443",
+                    "components": {
+                        "scheme": "https",
+                        "user": "jane",
+                        "pass": "secret",
+                        "host": "example.com",
+                        "port": 8443,
+                        "path": "/orders",
+                        "query": "page=2",
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-from-server-ipv6-addr",
+            "fn": "uri.from_server",
+            "args": {
+                "server": {
+                    "HTTPS": "off",
+                    "SERVER_ADDR": "::1",
+                    "SERVER_PORT": "8080",
+                    "PHP_SELF": "/index.php",
+                    "QUERY_STRING": "a=1"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "http://[::1]:8080/index.php?a=1",
+                    "ascii": "http://[::1]:8080/index.php?a=1",
+                    "unicode": "http://[::1]:8080/index.php?a=1",
+                    "display": "http://[::1]:8080/index.php?a=1",
+                    "scheme": "http",
+                    "authority": "[::1]:8080",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "[::1]",
+                    "unicode_host": "[::1]",
+                    "port": 8080,
+                    "path": "/index.php",
+                    "query": "a=1",
+                    "fragment": null,
+                    "origin": "http://[::1]:8080",
+                    "components": {
+                        "scheme": "http",
+                        "user": null,
+                        "pass": null,
+                        "host": "[::1]",
+                        "port": 8080,
+                        "path": "/index.php",
+                        "query": "a=1",
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-from-template",
+            "fn": "uri.from_template",
+            "args": {
+                "template": "https://example.com/users/{id}{?fields*}",
+                "variables": {
+                    "id": "42",
+                    "fields": [
+                        "name",
+                        "role"
+                    ]
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/users/42?fields=name&fields=role",
+                    "ascii": "https://example.com/users/42?fields=name&fields=role",
+                    "unicode": "https://example.com/users/42?fields=name&fields=role",
+                    "display": "https://example.com/users/42?fields=name&fields=role",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/users/42",
+                    "query": "fields=name&fields=role",
+                    "fragment": null,
+                    "origin": "https://example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": null,
+                        "pass": null,
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/users/42",
+                        "query": "fields=name&fields=role",
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-modify-chain",
+            "fn": "uri.modify",
+            "args": {
+                "uri": "http://example.com:8080/old",
+                "ops": [
+                    {
+                        "op": "scheme",
+                        "value": "https"
+                    },
+                    {
+                        "op": "port",
+                        "value": 443
+                    },
+                    {
+                        "op": "userinfo",
+                        "user": "alice",
+                        "pass": "pw:1"
+                    },
+                    {
+                        "op": "path",
+                        "value": "new/path"
+                    },
+                    {
+                        "op": "query",
+                        "value": "a=1"
+                    },
+                    {
+                        "op": "fragment",
+                        "value": "top"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://alice:pw:1@example.com/new/path?a=1#top",
+                    "ascii": "https://alice:pw:1@example.com/new/path?a=1#top",
+                    "unicode": "https://alice:pw:1@example.com/new/path?a=1#top",
+                    "display": "https://alice:pw:1@example.com/new/path?a=1#top",
+                    "scheme": "https",
+                    "authority": "alice:pw:1@example.com",
+                    "userinfo": "alice:pw:1",
+                    "username": "alice",
+                    "password": "pw:1",
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/new/path",
+                    "query": "a=1",
+                    "fragment": "top",
+                    "origin": "https://example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": "alice",
+                        "pass": "pw:1",
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/new/path",
+                        "query": "a=1",
+                        "fragment": "top"
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-modify-username-and-password",
+            "fn": "uri.modify",
+            "args": {
+                "uri": "https://old:pw@example.com/",
+                "ops": [
+                    {
+                        "op": "username",
+                        "value": "newuser"
+                    },
+                    {
+                        "op": "password",
+                        "value": null
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://newuser@example.com/",
+                    "ascii": "https://newuser@example.com/",
+                    "unicode": "https://newuser@example.com/",
+                    "display": "https://newuser@example.com/",
+                    "scheme": "https",
+                    "authority": "newuser@example.com",
+                    "userinfo": "newuser",
+                    "username": "newuser",
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/",
+                    "query": null,
+                    "fragment": null,
+                    "origin": "https://example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": "newuser",
+                        "pass": null,
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-normalize-special-empty-path",
+            "fn": "uri.normalize",
+            "args": {
+                "uri": "HTTP://Example.COM:80"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "http://example.com/",
+                    "ascii": "http://example.com/",
+                    "unicode": "http://example.com/",
+                    "display": "http://example.com/",
+                    "scheme": "http",
+                    "authority": "example.com",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/",
+                    "query": null,
+                    "fragment": null,
+                    "origin": "http://example.com",
+                    "components": {
+                        "scheme": "http",
+                        "user": null,
+                        "pass": null,
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-normalize-dots-and-encoding",
+            "fn": "uri.normalize",
+            "args": {
+                "uri": "https://example.com/a/b/../%7ec/%2e%2e/d?x=%61#f%7e"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/a/d?x=a#f~",
+                    "ascii": "https://example.com/a/d?x=a#f~",
+                    "unicode": "https://example.com/a/d?x=a#f~",
+                    "display": "https://example.com/a/d?x=a#f~",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/a/d",
+                    "query": "x=a",
+                    "fragment": "f~",
+                    "origin": "https://example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": null,
+                        "pass": null,
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/a/d",
+                        "query": "x=a",
+                        "fragment": "f~"
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-resolve-base",
+            "fn": "uri.resolve",
+            "args": {
+                "base": "https://example.com/a/b/c",
+                "target": "../d?x=1#s"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/a/d?x=1#s",
+                    "ascii": "https://example.com/a/d?x=1#s",
+                    "unicode": "https://example.com/a/d?x=1#s",
+                    "display": "https://example.com/a/d?x=1#s",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "example.com",
+                    "unicode_host": "example.com",
+                    "port": null,
+                    "path": "/a/d",
+                    "query": "x=1",
+                    "fragment": "s",
+                    "origin": "https://example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": null,
+                        "pass": null,
+                        "host": "example.com",
+                        "port": null,
+                        "path": "/a/d",
+                        "query": "x=1",
+                        "fragment": "s"
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-relativize-sibling",
+            "fn": "uri.relativize",
+            "args": {
+                "base": "https://example.com/a/b/c",
+                "target": "https://example.com/a/d/e?x=1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "../d/e?x=1",
+                    "ascii": "../d/e?x=1",
+                    "unicode": "../d/e?x=1",
+                    "display": "../d/e?x=1",
+                    "scheme": null,
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "../d/e",
+                    "query": "x=1",
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": null,
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "../d/e",
+                        "query": "x=1",
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-relativize-same-path-different-query",
+            "fn": "uri.relativize",
+            "args": {
+                "base": "https://example.com/a/b?x=1",
+                "target": "https://example.com/a/b"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "b",
+                    "ascii": "b",
+                    "unicode": "b",
+                    "display": "b",
+                    "scheme": null,
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "b",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": null,
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "b",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-relativize-same-uri",
+            "fn": "uri.relativize",
+            "args": {
+                "base": "https://example.com/a/b?x=1",
+                "target": "https://example.com/a/b?x=1#frag"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "#frag",
+                    "ascii": "#frag",
+                    "unicode": "#frag",
+                    "display": "#frag",
+                    "scheme": null,
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "",
+                    "query": null,
+                    "fragment": "frag",
+                    "origin": null,
+                    "components": {
+                        "scheme": null,
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "",
+                        "query": null,
+                        "fragment": "frag"
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-relativize-cross-host-unchanged",
+            "fn": "uri.relativize",
+            "args": {
+                "base": "https://example.com/a",
+                "target": "https://other.example.com/a"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://other.example.com/a",
+                    "ascii": "https://other.example.com/a",
+                    "unicode": "https://other.example.com/a",
+                    "display": "https://other.example.com/a",
+                    "scheme": "https",
+                    "authority": "other.example.com",
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": "other.example.com",
+                    "unicode_host": "other.example.com",
+                    "port": null,
+                    "path": "/a",
+                    "query": null,
+                    "fragment": null,
+                    "origin": "https://other.example.com",
+                    "components": {
+                        "scheme": "https",
+                        "user": null,
+                        "pass": null,
+                        "host": "other.example.com",
+                        "port": null,
+                        "path": "/a",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-relativize-colon-in-segment",
+            "fn": "uri.relativize",
+            "args": {
+                "base": "https://example.com/a/b",
+                "target": "https://example.com/a/x:y"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "./x:y",
+                    "ascii": "./x:y",
+                    "unicode": "./x:y",
+                    "display": "./x:y",
+                    "scheme": null,
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "./x:y",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": null,
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "./x:y",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "uri-equals-fragment-modes",
+            "fn": "uri.equals",
+            "args": {
+                "uri": "HTTPS://Example.COM:443/a/../b#one",
+                "other": "https://example.com/b#two"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "exclude_fragment": true,
+                    "include_fragment": false,
+                    "same_document": true
+                }
+            }
+        },
+        {
+            "id": "uri-origin-ipv4-hex-same-as-canonical",
+            "fn": "uri.origin_check",
+            "args": {
+                "uri": "http://0x7f000001:80/a",
+                "other": "http://127.0.0.1/b"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "origin": "http://127.0.0.1",
+                    "same_origin": true,
+                    "cross_origin": false
+                }
+            }
+        },
+        {
+            "id": "uri-origin-ipv4-octal-same-as-canonical",
+            "fn": "uri.origin_check",
+            "args": {
+                "uri": "http://0177.0.0.1/a",
+                "other": "http://127.0.0.1/b"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "origin": "http://127.0.0.1",
+                    "same_origin": true,
+                    "cross_origin": false
+                }
+            }
+        },
+        {
+            "id": "uri-origin-ipv6-compressed",
+            "fn": "uri.origin_check",
+            "args": {
+                "uri": "http://[0:0:0:0:0:0:0:1]:8080/a",
+                "other": "http://[::1]:8080/b"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "origin": "http://[::1]:8080",
+                    "same_origin": true,
+                    "cross_origin": false
+                }
+            }
+        },
+        {
+            "id": "uri-origin-blob-inherits-origin",
+            "fn": "uri.origin_check",
+            "args": {
+                "uri": "blob:https://example.com:443/550e8400-e29b-41d4-a716-446655440000",
+                "other": "https://example.com/page"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "origin": "https://example.com",
+                    "same_origin": true,
+                    "cross_origin": false
+                }
+            }
+        },
+        {
+            "id": "uri-origin-opaque-null",
+            "fn": "uri.origin_check",
+            "args": {
+                "uri": "data:text/plain;charset=us-ascii,hello",
+                "other": "data:text/plain;charset=us-ascii,hello"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "origin": null,
+                    "same_origin": false,
+                    "cross_origin": true
+                }
+            }
+        },
+        {
+            "id": "uri-classify-absolute-http",
+            "fn": "uri.classify",
+            "args": {
+                "uri": "https://example.com/path"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_absolute": true,
+                    "is_opaque": false,
+                    "is_network_path": false,
+                    "is_absolute_path": false,
+                    "is_relative_path": false,
+                    "is_local_file": false,
+                    "is_ipv4_host": false,
+                    "is_ipv6_host": false,
+                    "is_ipvfuture_host": false,
+                    "is_ip_host": false,
+                    "is_registered_name_host": true,
+                    "is_domain_host": true
+                }
+            }
+        },
+        {
+            "id": "uri-classify-network-path",
+            "fn": "uri.classify",
+            "args": {
+                "uri": "//example.com/path"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_absolute": false,
+                    "is_opaque": false,
+                    "is_network_path": true,
+                    "is_absolute_path": false,
+                    "is_relative_path": false,
+                    "is_local_file": false,
+                    "is_ipv4_host": false,
+                    "is_ipv6_host": false,
+                    "is_ipvfuture_host": false,
+                    "is_ip_host": false,
+                    "is_registered_name_host": true,
+                    "is_domain_host": true
+                }
+            }
+        },
+        {
+            "id": "uri-classify-absolute-path",
+            "fn": "uri.classify",
+            "args": {
+                "uri": "/a/b"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_absolute": false,
+                    "is_opaque": false,
+                    "is_network_path": false,
+                    "is_absolute_path": true,
+                    "is_relative_path": false,
+                    "is_local_file": false,
+                    "is_ipv4_host": false,
+                    "is_ipv6_host": false,
+                    "is_ipvfuture_host": false,
+                    "is_ip_host": false,
+                    "is_registered_name_host": true,
+                    "is_domain_host": true
+                }
+            }
+        },
+        {
+            "id": "uri-classify-relative-path",
+            "fn": "uri.classify",
+            "args": {
+                "uri": "a/b"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_absolute": false,
+                    "is_opaque": false,
+                    "is_network_path": false,
+                    "is_absolute_path": false,
+                    "is_relative_path": true,
+                    "is_local_file": false,
+                    "is_ipv4_host": false,
+                    "is_ipv6_host": false,
+                    "is_ipvfuture_host": false,
+                    "is_ip_host": false,
+                    "is_registered_name_host": true,
+                    "is_domain_host": true
+                }
+            }
+        },
+        {
+            "id": "uri-classify-opaque-mailto",
+            "fn": "uri.classify",
+            "args": {
+                "uri": "mailto:alice@example.com"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_absolute": true,
+                    "is_opaque": true,
+                    "is_network_path": false,
+                    "is_absolute_path": false,
+                    "is_relative_path": false,
+                    "is_local_file": false,
+                    "is_ipv4_host": false,
+                    "is_ipv6_host": false,
+                    "is_ipvfuture_host": false,
+                    "is_ip_host": false,
+                    "is_registered_name_host": true,
+                    "is_domain_host": true
+                }
+            }
+        },
+        {
+            "id": "uri-classify-ipv6-host",
+            "fn": "uri.classify",
+            "args": {
+                "uri": "http://[2001:db8::1]/status"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "is_absolute": true,
+                    "is_opaque": false,
+                    "is_network_path": false,
+                    "is_absolute_path": false,
+                    "is_relative_path": false,
+                    "is_local_file": false,
+                    "is_ipv4_host": false,
+                    "is_ipv6_host": true,
+                    "is_ipvfuture_host": false,
+                    "is_ip_host": true,
+                    "is_registered_name_host": false,
+                    "is_domain_host": false
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,345 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        }
+    },
+    "group": "url_pattern",
+    "cases": [
+        {
+            "id": "urlpattern-named-path-segments",
+            "fn": "url_pattern.match_extract",
+            "args": {
+                "pattern": "https://example.com/books/:category/:id",
+                "input": "https://example.com/books/rust/42"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "has_variable": true,
+                    "matched": true,
+                    "has_value": true,
+                    "extracted": {
+                        "scheme": [],
+                        "username": [
+                            ""
+                        ],
+                        "password": [
+                            ""
+                        ],
+                        "host": [],
+                        "port": [],
+                        "path": {
+                            "category": "rust",
+                            "id": "42"
+                        },
+                        "query": [
+                            ""
+                        ],
+                        "fragment": [
+                            ""
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "urlpattern-wildcard-host-and-path",
+            "fn": "url_pattern.match_extract",
+            "args": {
+                "pattern": "https://*.example.com/assets/*",
+                "input": "https://cdn.example.com/assets/img/logo.png"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "has_variable": true,
+                    "matched": true,
+                    "has_value": true,
+                    "extracted": {
+                        "scheme": [],
+                        "username": [
+                            ""
+                        ],
+                        "password": [
+                            ""
+                        ],
+                        "host": [
+                            "cdn"
+                        ],
+                        "port": [],
+                        "path": [
+                            "img/logo.png"
+                        ],
+                        "query": [
+                            ""
+                        ],
+                        "fragment": [
+                            ""
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "urlpattern-regex-group-and-optional",
+            "fn": "url_pattern.match_extract",
+            "args": {
+                "pattern": "https://example.com/users/:id(\\d+)/:tab?",
+                "input": "https://example.com/users/123"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "has_variable": true,
+                    "matched": true,
+                    "has_value": true,
+                    "extracted": {
+                        "scheme": [],
+                        "username": [
+                            ""
+                        ],
+                        "password": [
+                            ""
+                        ],
+                        "host": [],
+                        "port": [],
+                        "path": {
+                            "id": "123",
+                            "tab": null
+                        },
+                        "query": [
+                            ""
+                        ],
+                        "fragment": [
+                            ""
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "urlpattern-regex-group-mismatch",
+            "fn": "url_pattern.match_extract",
+            "args": {
+                "pattern": "https://example.com/users/:id(\\d+)",
+                "input": "https://example.com/users/abc"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "has_variable": true,
+                    "matched": false,
+                    "extracted": null
+                }
+            }
+        },
+        {
+            "id": "urlpattern-case-insensitive",
+            "fn": "url_pattern.match_extract",
+            "args": {
+                "pattern": "https://example.com/Docs/:slug",
+                "input": "https://example.com/docs/intro",
+                "case_insensitive": true
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "has_variable": true,
+                    "matched": true,
+                    "has_value": true,
+                    "extracted": {
+                        "scheme": [],
+                        "username": [
+                            ""
+                        ],
+                        "password": [
+                            ""
+                        ],
+                        "host": [],
+                        "port": [],
+                        "path": {
+                            "slug": "intro"
+                        },
+                        "query": [
+                            ""
+                        ],
+                        "fragment": [
+                            ""
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "urlpattern-relative-with-base-url",
+            "fn": "url_pattern.match_extract",
+            "args": {
+                "pattern": "/api/:version/items/:id",
+                "base_url": "https://api.example.com",
+                "input": "https://api.example.com/api/v2/items/99"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "has_variable": true,
+                    "matched": true,
+                    "has_value": true,
+                    "extracted": {
+                        "scheme": [],
+                        "username": [
+                            ""
+                        ],
+                        "password": [
+                            ""
+                        ],
+                        "host": [],
+                        "port": [],
+                        "path": {
+                            "version": "v2",
+                            "id": "99"
+                        },
+                        "query": [
+                            ""
+                        ],
+                        "fragment": [
+                            ""
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "urlpattern-query-and-fragment",
+            "fn": "url_pattern.match_extract",
+            "args": {
+                "pattern": "https://example.com/search?q=:term#:section",
+                "input": "https://example.com/search?q=uri#top"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "has_variable": true,
+                    "matched": true,
+                    "has_value": true,
+                    "extracted": {
+                        "scheme": [],
+                        "username": [
+                            ""
+                        ],
+                        "password": [
+                            ""
+                        ],
+                        "host": [],
+                        "port": [],
+                        "path": [],
+                        "query": {
+                            "term": "uri"
+                        },
+                        "fragment": {
+                            "section": "top"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "urlpattern-builder-components",
+            "fn": "url_pattern.builder",
+            "args": {
+                "scheme": "https",
+                "host": ":tenant.example.com",
+                "path": "/orders/:id(\\d+)",
+                "type": "absolute",
+                "input": "https://acme.example.com/orders/777"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "valid": true,
+                    "type": "Absolute",
+                    "has_variable": true,
+                    "matched": true,
+                    "path_vars": {
+                        "id": "777"
+                    },
+                    "host_vars": {
+                        "tenant": "acme"
+                    },
+                    "query_vars": [
+                        ""
+                    ]
+                }
+            }
+        },
+        {
+            "id": "urlpattern-builder-relative",
+            "fn": "url_pattern.builder",
+            "args": {
+                "path": "/health/:probe",
+                "type": "relative",
+                "input": "/health/live"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "valid": true,
+                    "type": "Relative",
+                    "has_variable": true,
+                    "matched": true,
+                    "path_vars": {
+                        "probe": "live"
+                    },
+                    "host_vars": [
+                        ""
+                    ],
+                    "query_vars": [
+                        ""
+                    ]
+                }
+            }
+        },
+        {
+            "id": "urlpattern-typed-getters",
+            "fn": "url_pattern.typed",
+            "args": {
+                "pattern": "https://example.com/items/:id(\\d+)/:price?active=:active",
+                "input": "https://example.com/items/42/19.5?active=true",
+                "getters": [
+                    {
+                        "component": "path",
+                        "name": "id",
+                        "type": "integer"
+                    },
+                    {
+                        "component": "path",
+                        "name": "price",
+                        "type": "float"
+                    },
+                    {
+                        "component": "query",
+                        "name": "active",
+                        "type": "boolean"
+                    },
+                    {
+                        "component": "path",
+                        "name": "missing",
+                        "type": "string",
+                        "default": "none"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "matched": false
+                }
+            }
+        }
+    ]
+}

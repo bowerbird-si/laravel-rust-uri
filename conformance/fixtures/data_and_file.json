@@ -1,0 +1,433 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        }
+    },
+    "group": "data_and_file",
+    "cases": [
+        {
+            "id": "data-from-data-default-mime",
+            "fn": "uri.from_data",
+            "args": {
+                "data": "Hello, World!"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "data:text/plain;charset=us-ascii,Hello%2C%20World%21",
+                    "ascii": "data:text/plain;charset=us-ascii,Hello%2C%20World%21",
+                    "unicode": "data:text/plain;charset=us-ascii,Hello%2C%20World%21",
+                    "display": "data:text/plain;charset=us-ascii,Hello%2C World%21",
+                    "scheme": "data",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "text/plain;charset=us-ascii,Hello%2C%20World%21",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "data",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "text/plain;charset=us-ascii,Hello%2C%20World%21",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "data-from-data-custom-mime-params",
+            "fn": "uri.from_data",
+            "args": {
+                "data": "<h1>Hi</h1>",
+                "mimetype": "text/html",
+                "parameters": "charset=utf-8"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "data:text/html;charset=utf-8,%3Ch1%3EHi%3C%2Fh1%3E",
+                    "ascii": "data:text/html;charset=utf-8,%3Ch1%3EHi%3C%2Fh1%3E",
+                    "unicode": "data:text/html;charset=utf-8,%3Ch1%3EHi%3C%2Fh1%3E",
+                    "display": "data:text/html;charset=utf-8,<h1>Hi<%2Fh1>",
+                    "scheme": "data",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "text/html;charset=utf-8,%3Ch1%3EHi%3C%2Fh1%3E",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "data",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "text/html;charset=utf-8,%3Ch1%3EHi%3C%2Fh1%3E",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "data-from-data-invalid-mime-rejected",
+            "fn": "uri.from_data",
+            "args": {
+                "data": "x",
+                "mimetype": "notamime"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "Invalid mimeType, `notamime`."
+            }
+        },
+        {
+            "id": "data-from-data-base64-param-rejected",
+            "fn": "uri.from_data",
+            "args": {
+                "data": "x",
+                "mimetype": "text/plain",
+                "parameters": "base64=1"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "Invalid mediatype parameters, `base64=1`."
+            }
+        },
+        {
+            "id": "data-parse-empty-path-defaults",
+            "fn": "uri.new",
+            "args": {
+                "uri": "data:"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "data:text/plain;charset=us-ascii,",
+                    "ascii": "data:text/plain;charset=us-ascii,",
+                    "unicode": "data:text/plain;charset=us-ascii,",
+                    "display": "data:text/plain;charset=us-ascii,",
+                    "scheme": "data",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "text/plain;charset=us-ascii,",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "data",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "text/plain;charset=us-ascii,",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "data-parse-comma-only-defaults",
+            "fn": "uri.new",
+            "args": {
+                "uri": "data:,Hello%20World"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "data:text/plain;charset=us-ascii,Hello%20World",
+                    "ascii": "data:text/plain;charset=us-ascii,Hello%20World",
+                    "unicode": "data:text/plain;charset=us-ascii,Hello%20World",
+                    "display": "data:text/plain;charset=us-ascii,Hello World",
+                    "scheme": "data",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "text/plain;charset=us-ascii,Hello%20World",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "data",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "text/plain;charset=us-ascii,Hello%20World",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "data-parse-valid-base64",
+            "fn": "uri.new",
+            "args": {
+                "uri": "data:text/plain;charset=utf-8;base64,SGVsbG8="
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "data:text/plain;charset=utf-8;base64,SGVsbG8=",
+                    "ascii": "data:text/plain;charset=utf-8;base64,SGVsbG8=",
+                    "unicode": "data:text/plain;charset=utf-8;base64,SGVsbG8=",
+                    "display": "data:text/plain;charset=utf-8;base64,SGVsbG8=",
+                    "scheme": "data",
+                    "authority": null,
+                    "userinfo": null,
+                    "username": null,
+                    "password": null,
+                    "host": null,
+                    "unicode_host": null,
+                    "port": null,
+                    "path": "text/plain;charset=utf-8;base64,SGVsbG8=",
+                    "query": null,
+                    "fragment": null,
+                    "origin": null,
+                    "components": {
+                        "scheme": "data",
+                        "user": null,
+                        "pass": null,
+                        "host": null,
+                        "port": null,
+                        "path": "text/plain;charset=utf-8;base64,SGVsbG8=",
+                        "query": null,
+                        "fragment": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "data-parse-invalid-base64-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "data:text/plain;base64,not!valid!base64"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The path data `not!valid!base64` is invalid."
+            }
+        },
+        {
+            "id": "data-parse-missing-comma-rejected",
+            "fn": "uri.new",
+            "args": {
+                "uri": "data:text/plain"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The path `text/plain` is invalid according to RFC2937."
+            }
+        },
+        {
+            "id": "data-file-contents-roundtrip",
+            "fn": "uri.data_roundtrip_file",
+            "args": {
+                "bytes_base64": "SGVsbG8sIGRhdGEgVVJJIQo="
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "data:text/plain;charset=us-ascii;base64,SGVsbG8sIGRhdGEgVVJJIQo=",
+                    "written_bytes": 17,
+                    "roundtrip_exact": true,
+                    "decoded_base64": "SGVsbG8sIGRhdGEgVVJJIQo="
+                }
+            }
+        },
+        {
+            "id": "file-unix-absolute",
+            "fn": "uri.from_unix_path",
+            "args": {
+                "path": "/var/www/hello world.txt"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "file:///var/www/hello%20world.txt",
+                    "unix_path": "/var/www/hello world.txt",
+                    "rfc8089": "file:/var/www/hello%20world.txt",
+                    "is_local_file": true
+                }
+            }
+        },
+        {
+            "id": "file-unix-relative",
+            "fn": "uri.from_unix_path",
+            "args": {
+                "path": "docs/read me.md"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "docs/read%20me.md",
+                    "unix_path": "docs/read me.md",
+                    "rfc8089": null,
+                    "is_local_file": false
+                }
+            }
+        },
+        {
+            "id": "file-windows-drive",
+            "fn": "uri.from_windows_path",
+            "args": {
+                "path": "C:\\Users\\Jane Van Placeholder\\report.txt"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "file:///C:/Users/Jane%20Van%20Placeholder/report.txt",
+                    "windows_path": "C:\\Users\\Jane Van Placeholder\\report.txt",
+                    "rfc8089": "file:/C:/Users/Jane%20Van%20Placeholder/report.txt",
+                    "is_local_file": true
+                }
+            }
+        },
+        {
+            "id": "file-windows-pipe-drive",
+            "fn": "uri.from_windows_path",
+            "args": {
+                "path": "c|docs\\index.html"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "file:///c:docs/index.html",
+                    "windows_path": "c:docs\\index.html",
+                    "rfc8089": "file:/c:docs/index.html",
+                    "is_local_file": true
+                }
+            }
+        },
+        {
+            "id": "file-windows-unc",
+            "fn": "uri.from_windows_path",
+            "args": {
+                "path": "\\\\fileserver.example\\share\\file.txt"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "file://fileserver.example/share/file.txt",
+                    "windows_path": "\\\\fileserver.example\\share\\file.txt",
+                    "rfc8089": "file://fileserver.example/share/file.txt",
+                    "is_local_file": false
+                }
+            }
+        },
+        {
+            "id": "file-windows-relative",
+            "fn": "uri.from_windows_path",
+            "args": {
+                "path": "folder\\sub\\a b.txt"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "folder/sub/a%20b.txt",
+                    "windows_path": "folder\\sub\\a b.txt",
+                    "rfc8089": null,
+                    "is_local_file": false
+                }
+            }
+        },
+        {
+            "id": "file-rfc8089-single-slash",
+            "fn": "uri.from_rfc8089",
+            "args": {
+                "uri": "file:/etc/hosts"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "file:///etc/hosts",
+                    "rfc8089": "file:/etc/hosts",
+                    "unix_path": "/etc/hosts",
+                    "windows_path": "\\\\\\etc\\hosts",
+                    "is_local_file": true
+                }
+            }
+        },
+        {
+            "id": "file-rfc8089-localhost-normalized",
+            "fn": "uri.from_rfc8089",
+            "args": {
+                "uri": "file://localhost/etc/hosts"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "file:///etc/hosts",
+                    "rfc8089": "file:/etc/hosts",
+                    "unix_path": "/etc/hosts",
+                    "windows_path": "\\\\\\etc\\hosts",
+                    "is_local_file": true
+                }
+            }
+        },
+        {
+            "id": "file-rfc8089-remote-host",
+            "fn": "uri.from_rfc8089",
+            "args": {
+                "uri": "file://fileserver.example/share/a.txt"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "uri": "file://fileserver.example/share/a.txt",
+                    "rfc8089": "file://fileserver.example/share/a.txt",
+                    "unix_path": "/share/a.txt",
+                    "windows_path": "\\\\fileserver.example\\share\\a.txt",
+                    "is_local_file": false
+                }
+            }
+        },
+        {
+            "id": "file-rfc8089-non-file-rejected",
+            "fn": "uri.from_rfc8089",
+            "args": {
+                "uri": "https://example.com/a"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "As per RFC8089, the URI scheme must be `file`."
+            }
+        }
+    ]
+}

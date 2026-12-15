@@ -1,0 +1,1035 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        },
+        "provenance": {
+            "standard": "RFC 6570 Section 3.2 (URI Template Expansion Examples, Levels 1-4)",
+            "url": "https://datatracker.ietf.org/doc/html/rfc6570#section-3.2"
+        }
+    },
+    "group": "uri_template",
+    "cases": [
+        {
+            "id": "rfc6570-3.2.2-simple-var",
+            "fn": "template.expand",
+            "args": {
+                "template": "{var}",
+                "variables": {
+                    "var": "value"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "value",
+                    "variable_names": [
+                        "var"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.2"
+        },
+        {
+            "id": "rfc6570-3.2.2-simple-hello",
+            "fn": "template.expand",
+            "args": {
+                "template": "{hello}",
+                "variables": {
+                    "hello": "Hello World!"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "Hello%20World%21",
+                    "variable_names": [
+                        "hello"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.2"
+        },
+        {
+            "id": "rfc6570-3.2.2-simple-prefix",
+            "fn": "template.expand",
+            "args": {
+                "template": "{var:3}",
+                "variables": {
+                    "var": "value"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "val",
+                    "variable_names": [
+                        "var"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.2"
+        },
+        {
+            "id": "rfc6570-3.2.2-simple-prefix-overflow",
+            "fn": "template.expand",
+            "args": {
+                "template": "{var:30}",
+                "variables": {
+                    "var": "value"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "value",
+                    "variable_names": [
+                        "var"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.2"
+        },
+        {
+            "id": "rfc6570-3.2.2-simple-multi",
+            "fn": "template.expand",
+            "args": {
+                "template": "{x,y}",
+                "variables": {
+                    "x": "1024",
+                    "y": "768"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "1024,768",
+                    "variable_names": [
+                        "x",
+                        "y"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.2"
+        },
+        {
+            "id": "rfc6570-3.2.2-simple-list",
+            "fn": "template.expand",
+            "args": {
+                "template": "{list}",
+                "variables": {
+                    "list": [
+                        "red",
+                        "green",
+                        "blue"
+                    ]
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "red,green,blue",
+                    "variable_names": [
+                        "list"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.2"
+        },
+        {
+            "id": "rfc6570-3.2.2-simple-list-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{list*}",
+                "variables": {
+                    "list": [
+                        "red",
+                        "green",
+                        "blue"
+                    ]
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "red,green,blue",
+                    "variable_names": [
+                        "list"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.2"
+        },
+        {
+            "id": "rfc6570-3.2.2-simple-keys",
+            "fn": "template.expand",
+            "args": {
+                "template": "{keys}",
+                "variables": {
+                    "keys": {
+                        "semi": ";",
+                        "dot": ".",
+                        "comma": ","
+                    }
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "semi,%3B,dot,.,comma,%2C",
+                    "variable_names": [
+                        "keys"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.2"
+        },
+        {
+            "id": "rfc6570-3.2.2-simple-keys-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{keys*}",
+                "variables": {
+                    "keys": {
+                        "semi": ";",
+                        "dot": ".",
+                        "comma": ","
+                    }
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "semi=%3B,dot=.,comma=%2C",
+                    "variable_names": [
+                        "keys"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.2"
+        },
+        {
+            "id": "rfc6570-3.2.3-reserved-var",
+            "fn": "template.expand",
+            "args": {
+                "template": "{+var}",
+                "variables": {
+                    "var": "value"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "value",
+                    "variable_names": [
+                        "var"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.3"
+        },
+        {
+            "id": "rfc6570-3.2.3-reserved-hello",
+            "fn": "template.expand",
+            "args": {
+                "template": "{+hello}",
+                "variables": {
+                    "hello": "Hello World!"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "Hello%20World!",
+                    "variable_names": [
+                        "hello"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.3"
+        },
+        {
+            "id": "rfc6570-3.2.3-reserved-path",
+            "fn": "template.expand",
+            "args": {
+                "template": "{+path}/here",
+                "variables": {
+                    "path": "/foo/bar"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "/foo/bar/here",
+                    "variable_names": [
+                        "path"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.3"
+        },
+        {
+            "id": "rfc6570-3.2.3-reserved-path-prefix",
+            "fn": "template.expand",
+            "args": {
+                "template": "{+path:6}/here",
+                "variables": {
+                    "path": "/foo/bar"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "/foo/b/here",
+                    "variable_names": [
+                        "path"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.3"
+        },
+        {
+            "id": "rfc6570-3.2.3-reserved-list-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{+list*}",
+                "variables": {
+                    "list": [
+                        "red",
+                        "green",
+                        "blue"
+                    ]
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "red,green,blue",
+                    "variable_names": [
+                        "list"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.3"
+        },
+        {
+            "id": "rfc6570-3.2.3-reserved-keys-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{+keys*}",
+                "variables": {
+                    "keys": {
+                        "semi": ";",
+                        "dot": ".",
+                        "comma": ","
+                    }
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "semi=;,dot=.,comma=,",
+                    "variable_names": [
+                        "keys"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.3"
+        },
+        {
+            "id": "rfc6570-3.2.4-fragment-var",
+            "fn": "template.expand",
+            "args": {
+                "template": "{#var}",
+                "variables": {
+                    "var": "value"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "#value",
+                    "variable_names": [
+                        "var"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.4"
+        },
+        {
+            "id": "rfc6570-3.2.4-fragment-hello",
+            "fn": "template.expand",
+            "args": {
+                "template": "{#hello}",
+                "variables": {
+                    "hello": "Hello World!"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "#Hello%20World!",
+                    "variable_names": [
+                        "hello"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.4"
+        },
+        {
+            "id": "rfc6570-3.2.4-fragment-path-prefix",
+            "fn": "template.expand",
+            "args": {
+                "template": "{#path:6}/here",
+                "variables": {
+                    "path": "/foo/bar"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "#/foo/b/here",
+                    "variable_names": [
+                        "path"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.4"
+        },
+        {
+            "id": "rfc6570-3.2.4-fragment-keys-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{#keys*}",
+                "variables": {
+                    "keys": {
+                        "semi": ";",
+                        "dot": ".",
+                        "comma": ","
+                    }
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "#semi=;,dot=.,comma=,",
+                    "variable_names": [
+                        "keys"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.4"
+        },
+        {
+            "id": "rfc6570-3.2.5-label-var",
+            "fn": "template.expand",
+            "args": {
+                "template": "{.var}",
+                "variables": {
+                    "var": "value"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": ".value",
+                    "variable_names": [
+                        "var"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.5"
+        },
+        {
+            "id": "rfc6570-3.2.5-label-multi",
+            "fn": "template.expand",
+            "args": {
+                "template": "{.x,y}",
+                "variables": {
+                    "x": "1024",
+                    "y": "768"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": ".1024.768",
+                    "variable_names": [
+                        "x",
+                        "y"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.5"
+        },
+        {
+            "id": "rfc6570-3.2.5-label-list-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{.list*}",
+                "variables": {
+                    "list": [
+                        "red",
+                        "green",
+                        "blue"
+                    ]
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": ".red.green.blue",
+                    "variable_names": [
+                        "list"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.5"
+        },
+        {
+            "id": "rfc6570-3.2.5-label-keys-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{.keys*}",
+                "variables": {
+                    "keys": {
+                        "semi": ";",
+                        "dot": ".",
+                        "comma": ","
+                    }
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": ".semi=%3B.dot=..comma=%2C",
+                    "variable_names": [
+                        "keys"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.5"
+        },
+        {
+            "id": "rfc6570-3.2.6-path-var",
+            "fn": "template.expand",
+            "args": {
+                "template": "{/var}",
+                "variables": {
+                    "var": "value"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "/value",
+                    "variable_names": [
+                        "var"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.6"
+        },
+        {
+            "id": "rfc6570-3.2.6-path-multi-empty",
+            "fn": "template.expand",
+            "args": {
+                "template": "{/var,empty}",
+                "variables": {
+                    "var": "value",
+                    "empty": ""
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "/value",
+                    "variable_names": [
+                        "var",
+                        "empty"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.6"
+        },
+        {
+            "id": "rfc6570-3.2.6-path-prefix",
+            "fn": "template.expand",
+            "args": {
+                "template": "{/var:1,var}",
+                "variables": {
+                    "var": "value"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "/v/value",
+                    "variable_names": [
+                        "var"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.6"
+        },
+        {
+            "id": "rfc6570-3.2.6-path-list-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{/list*,path:4}",
+                "variables": {
+                    "list": [
+                        "red",
+                        "green",
+                        "blue"
+                    ],
+                    "path": "/foo/bar"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "/red/green/blue/%2Ffoo",
+                    "variable_names": [
+                        "list",
+                        "path"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.6"
+        },
+        {
+            "id": "rfc6570-3.2.7-pathparam-x-y-empty",
+            "fn": "template.expand",
+            "args": {
+                "template": "{;x,y,empty}",
+                "variables": {
+                    "x": "1024",
+                    "y": "768",
+                    "empty": ""
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": ";x=1024;y=768;empty",
+                    "variable_names": [
+                        "x",
+                        "y",
+                        "empty"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.7"
+        },
+        {
+            "id": "rfc6570-3.2.7-pathparam-list-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{;list*}",
+                "variables": {
+                    "list": [
+                        "red",
+                        "green",
+                        "blue"
+                    ]
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": ";list=red;list=green;list=blue",
+                    "variable_names": [
+                        "list"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.7"
+        },
+        {
+            "id": "rfc6570-3.2.7-pathparam-keys-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{;keys*}",
+                "variables": {
+                    "keys": {
+                        "semi": ";",
+                        "dot": ".",
+                        "comma": ","
+                    }
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": ";semi=%3B;dot=.;comma=%2C",
+                    "variable_names": [
+                        "keys"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.7"
+        },
+        {
+            "id": "rfc6570-3.2.8-query-x-y-empty",
+            "fn": "template.expand",
+            "args": {
+                "template": "{?x,y,empty}",
+                "variables": {
+                    "x": "1024",
+                    "y": "768",
+                    "empty": ""
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "?x=1024&y=768&empty=",
+                    "variable_names": [
+                        "x",
+                        "y",
+                        "empty"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.8"
+        },
+        {
+            "id": "rfc6570-3.2.8-query-list-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{?list*}",
+                "variables": {
+                    "list": [
+                        "red",
+                        "green",
+                        "blue"
+                    ]
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "?list=red&list=green&list=blue",
+                    "variable_names": [
+                        "list"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.8"
+        },
+        {
+            "id": "rfc6570-3.2.8-query-keys-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{?keys*}",
+                "variables": {
+                    "keys": {
+                        "semi": ";",
+                        "dot": ".",
+                        "comma": ","
+                    }
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "?semi=%3B&dot=.&comma=%2C",
+                    "variable_names": [
+                        "keys"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.8"
+        },
+        {
+            "id": "rfc6570-3.2.9-continuation-x-y-empty",
+            "fn": "template.expand",
+            "args": {
+                "template": "{&x,y,empty}",
+                "variables": {
+                    "x": "1024",
+                    "y": "768",
+                    "empty": ""
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "&x=1024&y=768&empty=",
+                    "variable_names": [
+                        "x",
+                        "y",
+                        "empty"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.9"
+        },
+        {
+            "id": "rfc6570-3.2.9-continuation-list-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{&list*}",
+                "variables": {
+                    "list": [
+                        "red",
+                        "green",
+                        "blue"
+                    ]
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "&list=red&list=green&list=blue",
+                    "variable_names": [
+                        "list"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.9"
+        },
+        {
+            "id": "rfc6570-3.2.9-continuation-keys-explode",
+            "fn": "template.expand",
+            "args": {
+                "template": "{&keys*}",
+                "variables": {
+                    "keys": {
+                        "semi": ";",
+                        "dot": ".",
+                        "comma": ","
+                    }
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "&semi=%3B&dot=.&comma=%2C",
+                    "variable_names": [
+                        "keys"
+                    ],
+                    "has_variable": true
+                }
+            },
+            "source": "RFC 6570 §3.2.9"
+        },
+        {
+            "id": "template-defaults-and-base-uri",
+            "fn": "template.expand",
+            "args": {
+                "template": "/v{version}/users/{id}{?lang}",
+                "defaults": {
+                    "version": "2",
+                    "lang": "en",
+                    "unused": "ignored"
+                },
+                "variables": {
+                    "id": "42"
+                },
+                "base_uri": "https://api.example.com/"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "expanded": "https://api.example.com/v2/users/42?lang=en",
+                    "variable_names": [
+                        "version",
+                        "id",
+                        "lang"
+                    ],
+                    "has_variable": true
+                }
+            }
+        },
+        {
+            "id": "template-expand-or-fail-missing-err",
+            "fn": "template.expand",
+            "args": {
+                "template": "https://example.com/users/{id}",
+                "variables": [],
+                "strict": true
+            },
+            "out": {
+                "ok": false,
+                "error": "TemplateCanNotBeExpanded",
+                "message": "The following required variables are missing: `id`."
+            }
+        },
+        {
+            "id": "template-expand-list-with-prefix-err",
+            "fn": "template.expand",
+            "args": {
+                "template": "{list:3}",
+                "variables": {
+                    "list": [
+                        "red",
+                        "green"
+                    ]
+                }
+            },
+            "out": {
+                "ok": false,
+                "error": "TemplateCanNotBeExpanded",
+                "message": "The \":\" modifier cannot be applied on \"list\" since it is a list of values."
+            }
+        },
+        {
+            "id": "template-extract-path-and-query",
+            "fn": "template.extract",
+            "args": {
+                "template": "https://example.com/users/{id}{?page,tags*}",
+                "uri": "https://example.com/users/42?page=3&tags=rust&tags=uri"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "matched": true,
+                    "successful": true,
+                    "variables": {
+                        "id": "42",
+                        "page": "3",
+                        "tags": [
+                            "rust",
+                            "uri"
+                        ]
+                    },
+                    "names": [
+                        "id",
+                        "page",
+                        "tags"
+                    ],
+                    "missing_names": [],
+                    "reasons": []
+                }
+            }
+        },
+        {
+            "id": "template-extract-mismatch-failure",
+            "fn": "template.extract",
+            "args": {
+                "template": "https://example.com/users/{id}",
+                "uri": "https://example.com/posts/42"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "matched": false,
+                    "successful": false,
+                    "variables": [],
+                    "names": [
+                        "id"
+                    ],
+                    "missing_names": [],
+                    "reasons": [
+                        "LiteralMismatch"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "template-extract-or-fail-missing-err",
+            "fn": "template.extract",
+            "args": {
+                "template": "https://example.com/users/{id}{?page}",
+                "uri": "https://example.com/users/42",
+                "strict": true
+            },
+            "out": {
+                "ok": false,
+                "error": "VariableCanNotBeExtracted",
+                "message": "The value \"https://example.com/users/42\" does not provide all the variables defined by the template \"https://example.com/users/{id}{?page}\"; Missing: \"page\"."
+            }
+        },
+        {
+            "id": "template-extract-typed-getters",
+            "fn": "template.extract_typed",
+            "args": {
+                "template": "https://{host}/items/{id}{?active,price,tags*}",
+                "uri": "https://api.example.com/items/42?active=true&price=19.5&tags=alpha&tags=beta",
+                "getters": [
+                    {
+                        "name": "host",
+                        "type": "host"
+                    },
+                    {
+                        "name": "id",
+                        "type": "integer"
+                    },
+                    {
+                        "name": "active",
+                        "type": "boolean"
+                    },
+                    {
+                        "name": "price",
+                        "type": "float"
+                    },
+                    {
+                        "name": "tags",
+                        "type": "strings"
+                    },
+                    {
+                        "name": "missing",
+                        "type": "string",
+                        "default": "fallback"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "host": "api.example.com",
+                    "id": 42,
+                    "active": true,
+                    "price": 19.5,
+                    "tags": [
+                        "alpha",
+                        "beta"
+                    ],
+                    "missing": "fallback"
+                }
+            }
+        }
+    ]
+}

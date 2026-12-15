@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {"id": "data-from-data-default-mime", "fn": "uri.from_data", "args": {"data": "Hello, World!"}},
+    {"id": "data-from-data-custom-mime-params", "fn": "uri.from_data", "args": {"data": "<h1>Hi</h1>", "mimetype": "text/html", "parameters": "charset=utf-8"}},
+    {"id": "data-from-data-invalid-mime-rejected", "fn": "uri.from_data", "args": {"data": "x", "mimetype": "notamime"}},
+    {"id": "data-from-data-base64-param-rejected", "fn": "uri.from_data", "args": {"data": "x", "mimetype": "text/plain", "parameters": "base64=1"}},
+    {"id": "data-parse-empty-path-defaults", "fn": "uri.new", "args": {"uri": "data:"}},
+    {"id": "data-parse-comma-only-defaults", "fn": "uri.new", "args": {"uri": "data:,Hello%20World"}},
+    {"id": "data-parse-valid-base64", "fn": "uri.new", "args": {"uri": "data:text/plain;charset=utf-8;base64,SGVsbG8="}},
+    {"id": "data-parse-invalid-base64-rejected", "fn": "uri.new", "args": {"uri": "data:text/plain;base64,not!valid!base64"}},
+    {"id": "data-parse-missing-comma-rejected", "fn": "uri.new", "args": {"uri": "data:text/plain"}},
+    {"id": "data-file-contents-roundtrip", "fn": "uri.data_roundtrip_file", "args": {"bytes_base64": "SGVsbG8sIGRhdGEgVVJJIQo="}},
+    {"id": "file-unix-absolute", "fn": "uri.from_unix_path", "args": {"path": "/var/www/hello world.txt"}},
+    {"id": "file-unix-relative", "fn": "uri.from_unix_path", "args": {"path": "docs/read me.md"}},
+    {"id": "file-windows-drive", "fn": "uri.from_windows_path", "args": {"path": "C:\\Users\\Jane Van Placeholder\\report.txt"}},
+    {"id": "file-windows-pipe-drive", "fn": "uri.from_windows_path", "args": {"path": "c|docs\\index.html"}},
+    {"id": "file-windows-unc", "fn": "uri.from_windows_path", "args": {"path": "\\\\fileserver.example\\share\\file.txt"}},
+    {"id": "file-windows-relative", "fn": "uri.from_windows_path", "args": {"path": "folder\\sub\\a b.txt"}},
+    {"id": "file-rfc8089-single-slash", "fn": "uri.from_rfc8089", "args": {"uri": "file:/etc/hosts"}},
+    {"id": "file-rfc8089-localhost-normalized", "fn": "uri.from_rfc8089", "args": {"uri": "file://localhost/etc/hosts"}},
+    {"id": "file-rfc8089-remote-host", "fn": "uri.from_rfc8089", "args": {"uri": "file://fileserver.example/share/a.txt"}},
+    {"id": "file-rfc8089-non-file-rejected", "fn": "uri.from_rfc8089", "args": {"uri": "https://example.com/a"}}
+  ]
+}

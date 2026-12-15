@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {"id": "http-new-full", "fn": "http.new", "args": {"uri": "https://user:pass@example.com:443/a/b?k=v#top"}},
+    {"id": "http-new-empty-defaults", "fn": "http.new", "args": {"uri": ""}},
+    {"id": "http-new-port-65535-valid", "fn": "http.new", "args": {"uri": "http://example.com:65535/"}},
+    {"id": "http-new-port-65536-rejected", "fn": "http.new", "args": {"uri": "http://example.com:65536/"}},
+    {"id": "http-new-no-scheme-empty-host-rejected", "fn": "http.new", "args": {"uri": "///path"}},
+    {"id": "http-new-double-slash-path-collapsed", "fn": "http.new", "args": {"uri": "https://example.com///a/b"}},
+    {"id": "http-factory-create", "fn": "http.factory", "args": {"uri": "https://example.com/api?v=1"}},
+    {"id": "http-parse-with-base", "fn": "http.parse", "args": {"uri": "v2/items", "base_uri": "https://example.com/api/v1/users"}},
+    {"id": "http-from-components-empty-strips-delims", "fn": "http.from_components", "args": {"components": {"scheme": "https", "host": "example.com", "query": "", "fragment": "", "user": ""}}},
+    {"id": "http-from-server", "fn": "http.from_server", "args": {"server": {"HTTPS": "on", "HTTP_HOST": "example.com", "REQUEST_URI": "/dashboard?tab=1", "QUERY_STRING": "tab=1"}}},
+    {"id": "http-modify-withers", "fn": "http.modify", "args": {"uri": "http://example.com/a?x=1#f", "ops": [{"op": "scheme", "value": "https"}, {"op": "query", "value": ""}, {"op": "fragment", "value": ""}, {"op": "path", "value": "/b"}]}},
+    {"id": "builder-full-uri", "fn": "builder.build", "args": {"scheme": "https", "user": "alice", "pass": "pw", "host": "example.com", "port": 8443, "path": "v1/items", "query": "a=1", "fragment": "top"}},
+    {"id": "builder-authority-and-base", "fn": "builder.build", "args": {"path": "../v2/items", "base_uri": "https://example.com/api/v1/users"}},
+    {"id": "builder-reset", "fn": "builder.build", "args": {"scheme": "https", "host": "example.com", "reset": true}},
+    {"id": "builder-port-without-host-err", "fn": "builder.build", "args": {"port": 8080}},
+    {"id": "builder-invalid-scheme-err", "fn": "builder.build", "args": {"scheme": "1bad"}},
+    {"id": "baseuri-resolve-and-relativize", "fn": "base_uri.ops", "args": {"base": "https://example.com/a/b/c?x=1", "target": "https://example.com/a/d?y=2"}},
+    {"id": "baseuri-same-document-query-order", "fn": "base_uri.ops", "args": {"base": "https://example.com?b=2&a=1", "target": "https://example.com/?a=1&b=2#frag"}},
+    {"id": "baseuri-idn-and-ipv4", "fn": "base_uri.ops", "args": {"base": "https://caf\u00e9.example.com/"}},
+    {"id": "baseuri-ipv4-hex-has-ipv4", "fn": "base_uri.ops", "args": {"base": "http://0x7f000001/"}},
+    {"id": "scheme-http", "fn": "scheme.inspect", "args": {"scheme": "http"}},
+    {"id": "scheme-https", "fn": "scheme.inspect", "args": {"scheme": "https"}},
+    {"id": "scheme-data", "fn": "scheme.inspect", "args": {"scheme": "data"}},
+    {"id": "scheme-file", "fn": "scheme.inspect", "args": {"scheme": "file"}},
+    {"id": "scheme-news", "fn": "scheme.inspect", "args": {"scheme": "news"}},
+    {"id": "scheme-unknown", "fn": "scheme.inspect", "args": {"scheme": "custom"}},
+    {"id": "scheme-from-port-80", "fn": "scheme.from_port", "args": {"port": 80}},
+    {"id": "scheme-from-port-443", "fn": "scheme.from_port", "args": {"port": 443}},
+    {"id": "scheme-from-port-22", "fn": "scheme.from_port", "args": {"port": 22}}
+  ]
+}

@@ -1,0 +1,585 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        }
+    },
+    "group": "http_builder_base",
+    "cases": [
+        {
+            "id": "http-new-full",
+            "fn": "http.new",
+            "args": {
+                "uri": "https://user:pass@example.com:443/a/b?k=v#top"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://user:pass@example.com/a/b?k=v#top",
+                    "scheme": "https",
+                    "authority": "user:pass@example.com",
+                    "userinfo": "user:pass",
+                    "host": "example.com",
+                    "port": null,
+                    "path": "/a/b",
+                    "query": "k=v",
+                    "fragment": "top"
+                }
+            }
+        },
+        {
+            "id": "http-new-empty-defaults",
+            "fn": "http.new",
+            "args": {
+                "uri": ""
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "",
+                    "scheme": "",
+                    "authority": "",
+                    "userinfo": "",
+                    "host": "",
+                    "port": null,
+                    "path": "",
+                    "query": "",
+                    "fragment": ""
+                }
+            }
+        },
+        {
+            "id": "http-new-port-65535-valid",
+            "fn": "http.new",
+            "args": {
+                "uri": "http://example.com:65535/"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "http://example.com:65535/",
+                    "scheme": "http",
+                    "authority": "example.com:65535",
+                    "userinfo": "",
+                    "host": "example.com",
+                    "port": 65535,
+                    "path": "/",
+                    "query": "",
+                    "fragment": ""
+                }
+            }
+        },
+        {
+            "id": "http-new-port-65536-rejected",
+            "fn": "http.new",
+            "args": {
+                "uri": "http://example.com:65536/"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The URI port is outside the established TCP and UDP port ranges: http://example.com:65536/"
+            }
+        },
+        {
+            "id": "http-new-no-scheme-empty-host-rejected",
+            "fn": "http.new",
+            "args": {
+                "uri": "///path"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "An URI without scheme cannot contain an empty host string according to PSR-7: ///path"
+            }
+        },
+        {
+            "id": "http-new-double-slash-path-collapsed",
+            "fn": "http.new",
+            "args": {
+                "uri": "https://example.com///a/b"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com///a/b",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": "",
+                    "host": "example.com",
+                    "port": null,
+                    "path": "/a/b",
+                    "query": "",
+                    "fragment": ""
+                }
+            }
+        },
+        {
+            "id": "http-factory-create",
+            "fn": "http.factory",
+            "args": {
+                "uri": "https://example.com/api?v=1"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/api?v=1",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": "",
+                    "host": "example.com",
+                    "port": null,
+                    "path": "/api",
+                    "query": "v=1",
+                    "fragment": ""
+                }
+            }
+        },
+        {
+            "id": "http-parse-with-base",
+            "fn": "http.parse",
+            "args": {
+                "uri": "v2/items",
+                "base_uri": "https://example.com/api/v1/users"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/api/v1/v2/items",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": "",
+                    "host": "example.com",
+                    "port": null,
+                    "path": "/api/v1/v2/items",
+                    "query": "",
+                    "fragment": ""
+                }
+            }
+        },
+        {
+            "id": "http-from-components-empty-strips-delims",
+            "fn": "http.from_components",
+            "args": {
+                "components": {
+                    "scheme": "https",
+                    "host": "example.com",
+                    "query": "",
+                    "fragment": "",
+                    "user": ""
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": "",
+                    "host": "example.com",
+                    "port": null,
+                    "path": "",
+                    "query": "",
+                    "fragment": ""
+                }
+            }
+        },
+        {
+            "id": "http-from-server",
+            "fn": "http.from_server",
+            "args": {
+                "server": {
+                    "HTTPS": "on",
+                    "HTTP_HOST": "example.com",
+                    "REQUEST_URI": "/dashboard?tab=1",
+                    "QUERY_STRING": "tab=1"
+                }
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/dashboard?tab=1",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": "",
+                    "host": "example.com",
+                    "port": null,
+                    "path": "/dashboard",
+                    "query": "tab=1",
+                    "fragment": ""
+                }
+            }
+        },
+        {
+            "id": "http-modify-withers",
+            "fn": "http.modify",
+            "args": {
+                "uri": "http://example.com/a?x=1#f",
+                "ops": [
+                    {
+                        "op": "scheme",
+                        "value": "https"
+                    },
+                    {
+                        "op": "query",
+                        "value": ""
+                    },
+                    {
+                        "op": "fragment",
+                        "value": ""
+                    },
+                    {
+                        "op": "path",
+                        "value": "/b"
+                    }
+                ]
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/b",
+                    "scheme": "https",
+                    "authority": "example.com",
+                    "userinfo": "",
+                    "host": "example.com",
+                    "port": null,
+                    "path": "/b",
+                    "query": "",
+                    "fragment": ""
+                }
+            }
+        },
+        {
+            "id": "builder-full-uri",
+            "fn": "builder.build",
+            "args": {
+                "scheme": "https",
+                "user": "alice",
+                "pass": "pw",
+                "host": "example.com",
+                "port": 8443,
+                "path": "v1/items",
+                "query": "a=1",
+                "fragment": "top"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "valid": true,
+                    "uri": "https://alice:pw@example.com:8443/v1/items?a=1#top"
+                }
+            }
+        },
+        {
+            "id": "builder-authority-and-base",
+            "fn": "builder.build",
+            "args": {
+                "path": "../v2/items",
+                "base_uri": "https://example.com/api/v1/users"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "valid": true,
+                    "uri": "https://example.com/api/v2/items"
+                }
+            }
+        },
+        {
+            "id": "builder-reset",
+            "fn": "builder.build",
+            "args": {
+                "scheme": "https",
+                "host": "example.com",
+                "reset": true
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "valid": true,
+                    "uri": ""
+                }
+            }
+        },
+        {
+            "id": "builder-port-without-host-err",
+            "fn": "builder.build",
+            "args": {
+                "port": 8080
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The User Information and/or the Port component(s) are set without a Host component being present."
+            }
+        },
+        {
+            "id": "builder-invalid-scheme-err",
+            "fn": "builder.build",
+            "args": {
+                "scheme": "1bad"
+            },
+            "out": {
+                "ok": false,
+                "error": "SyntaxError",
+                "message": "The scheme `1bad` is invalid."
+            }
+        },
+        {
+            "id": "baseuri-resolve-and-relativize",
+            "fn": "base_uri.ops",
+            "args": {
+                "base": "https://example.com/a/b/c?x=1",
+                "target": "https://example.com/a/d?y=2"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com/a/b/c?x=1",
+                    "origin": "https://example.com",
+                    "is_absolute": true,
+                    "is_opaque": false,
+                    "is_network_path": false,
+                    "is_absolute_path": false,
+                    "is_relative_path": false,
+                    "is_local_file": false,
+                    "has_idn": false,
+                    "has_ipv4": false,
+                    "unix_path": null,
+                    "windows_path": null,
+                    "rfc8089": null,
+                    "resolved": "https://example.com/a/d?y=2",
+                    "relativized": "../d?y=2",
+                    "is_cross_origin": false,
+                    "is_same_document": false
+                }
+            }
+        },
+        {
+            "id": "baseuri-same-document-query-order",
+            "fn": "base_uri.ops",
+            "args": {
+                "base": "https://example.com?b=2&a=1",
+                "target": "https://example.com/?a=1&b=2#frag"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://example.com?b=2&a=1",
+                    "origin": "https://example.com",
+                    "is_absolute": true,
+                    "is_opaque": false,
+                    "is_network_path": false,
+                    "is_absolute_path": false,
+                    "is_relative_path": false,
+                    "is_local_file": false,
+                    "has_idn": false,
+                    "has_ipv4": false,
+                    "unix_path": null,
+                    "windows_path": null,
+                    "rfc8089": null,
+                    "resolved": "https://example.com/?a=1&b=2#frag",
+                    "relativized": "?a=1&b=2#frag",
+                    "is_cross_origin": false,
+                    "is_same_document": true
+                }
+            }
+        },
+        {
+            "id": "baseuri-idn-and-ipv4",
+            "fn": "base_uri.ops",
+            "args": {
+                "base": "https://café.example.com/"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "https://xn--caf-dma.example.com/",
+                    "origin": "https://xn--caf-dma.example.com",
+                    "is_absolute": true,
+                    "is_opaque": false,
+                    "is_network_path": false,
+                    "is_absolute_path": false,
+                    "is_relative_path": false,
+                    "is_local_file": false,
+                    "has_idn": true,
+                    "has_ipv4": false,
+                    "unix_path": null,
+                    "windows_path": null,
+                    "rfc8089": null
+                }
+            }
+        },
+        {
+            "id": "baseuri-ipv4-hex-has-ipv4",
+            "fn": "base_uri.ops",
+            "args": {
+                "base": "http://0x7f000001/"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "string": "http://127.0.0.1/",
+                    "origin": "http://127.0.0.1",
+                    "is_absolute": true,
+                    "is_opaque": false,
+                    "is_network_path": false,
+                    "is_absolute_path": false,
+                    "is_relative_path": false,
+                    "is_local_file": false,
+                    "has_idn": false,
+                    "has_ipv4": true,
+                    "unix_path": null,
+                    "windows_path": null,
+                    "rfc8089": null
+                }
+            }
+        },
+        {
+            "id": "scheme-http",
+            "fn": "scheme.inspect",
+            "args": {
+                "scheme": "http"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "known": true,
+                    "value": "http",
+                    "port": 80,
+                    "type": "Hierarchical",
+                    "whatwg_special": true
+                }
+            }
+        },
+        {
+            "id": "scheme-https",
+            "fn": "scheme.inspect",
+            "args": {
+                "scheme": "https"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "known": true,
+                    "value": "https",
+                    "port": 443,
+                    "type": "Hierarchical",
+                    "whatwg_special": true
+                }
+            }
+        },
+        {
+            "id": "scheme-data",
+            "fn": "scheme.inspect",
+            "args": {
+                "scheme": "data"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "known": true,
+                    "value": "data",
+                    "port": null,
+                    "type": "Opaque",
+                    "whatwg_special": false
+                }
+            }
+        },
+        {
+            "id": "scheme-file",
+            "fn": "scheme.inspect",
+            "args": {
+                "scheme": "file"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "known": true,
+                    "value": "file",
+                    "port": null,
+                    "type": "Hierarchical",
+                    "whatwg_special": false
+                }
+            }
+        },
+        {
+            "id": "scheme-news",
+            "fn": "scheme.inspect",
+            "args": {
+                "scheme": "news"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "known": true,
+                    "value": "news",
+                    "port": null,
+                    "type": "Unknown",
+                    "whatwg_special": false
+                }
+            }
+        },
+        {
+            "id": "scheme-unknown",
+            "fn": "scheme.inspect",
+            "args": {
+                "scheme": "custom"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "known": false
+                }
+            }
+        },
+        {
+            "id": "scheme-from-port-80",
+            "fn": "scheme.from_port",
+            "args": {
+                "port": 80
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    "http",
+                    "ws",
+                    "xmpp"
+                ]
+            }
+        },
+        {
+            "id": "scheme-from-port-443",
+            "fn": "scheme.from_port",
+            "args": {
+                "port": 443
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    "https",
+                    "wss"
+                ]
+            }
+        },
+        {
+            "id": "scheme-from-port-22",
+            "fn": "scheme.from_port",
+            "args": {
+                "port": 22
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    "sftp",
+                    "ssh"
+                ]
+            }
+        }
+    ]
+}

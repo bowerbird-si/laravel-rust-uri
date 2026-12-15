@@ -1,0 +1,347 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "league/uri": "7.10.1",
+            "league/uri-interfaces": "7.10.1",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0"
+        }
+    },
+    "group": "query_string",
+    "cases": [
+        {
+            "id": "qs-parse-rfc3986-basic",
+            "fn": "query_string.parse",
+            "args": {
+                "query": "a=1&b=hello%20world&c=&d",
+                "encoding": "rfc3986"
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    [
+                        "a",
+                        "1"
+                    ],
+                    [
+                        "b",
+                        "hello world"
+                    ],
+                    [
+                        "c",
+                        ""
+                    ],
+                    [
+                        "d",
+                        null
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "qs-parse-rfc1738-plus",
+            "fn": "query_string.parse",
+            "args": {
+                "query": "q=hello+world&tag=a%2Bb",
+                "encoding": "rfc1738"
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    [
+                        "q",
+                        "hello world"
+                    ],
+                    [
+                        "tag",
+                        "a+b"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "qs-parse-form-data",
+            "fn": "query_string.parse",
+            "args": {
+                "query": "q=hello+world&empty",
+                "encoding": "form_data"
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    [
+                        "q",
+                        "hello world"
+                    ],
+                    [
+                        "empty",
+                        null
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "qs-parse-custom-separator",
+            "fn": "query_string.parse",
+            "args": {
+                "query": "a=1;b=2;a=3",
+                "separator": ";"
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    [
+                        "a",
+                        "1"
+                    ],
+                    [
+                        "b",
+                        "2"
+                    ],
+                    [
+                        "a",
+                        "3"
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "qs-parse-null",
+            "fn": "query_string.parse",
+            "args": {
+                "query": null
+            },
+            "out": {
+                "ok": true,
+                "value": []
+            }
+        },
+        {
+            "id": "qs-parse-empty",
+            "fn": "query_string.parse",
+            "args": {
+                "query": ""
+            },
+            "out": {
+                "ok": true,
+                "value": [
+                    [
+                        "",
+                        null
+                    ]
+                ]
+            }
+        },
+        {
+            "id": "qs-build-rfc3986",
+            "fn": "query_string.build",
+            "args": {
+                "pairs": [
+                    [
+                        "a",
+                        "1"
+                    ],
+                    [
+                        "b",
+                        "hello world"
+                    ],
+                    [
+                        "flag",
+                        null
+                    ],
+                    [
+                        "empty",
+                        ""
+                    ]
+                ],
+                "encoding": "rfc3986"
+            },
+            "out": {
+                "ok": true,
+                "value": "a=1&b=hello%20world&flag&empty="
+            }
+        },
+        {
+            "id": "qs-build-rfc1738",
+            "fn": "query_string.build",
+            "args": {
+                "pairs": [
+                    [
+                        "q",
+                        "hello world"
+                    ],
+                    [
+                        "plus",
+                        "a+b"
+                    ]
+                ],
+                "encoding": "rfc1738"
+            },
+            "out": {
+                "ok": true,
+                "value": "q=hello+world&plus=a%2Bb"
+            }
+        },
+        {
+            "id": "qs-build-coercion-native-bool",
+            "fn": "query_string.build",
+            "args": {
+                "pairs": [
+                    [
+                        "t",
+                        true
+                    ],
+                    [
+                        "f",
+                        false
+                    ]
+                ],
+                "coercion": "native"
+            },
+            "out": {
+                "ok": true,
+                "value": "t=1&f=0"
+            }
+        },
+        {
+            "id": "qs-build-coercion-ecmascript-bool",
+            "fn": "query_string.build",
+            "args": {
+                "pairs": [
+                    [
+                        "t",
+                        true
+                    ],
+                    [
+                        "f",
+                        false
+                    ]
+                ],
+                "coercion": "ecmascript"
+            },
+            "out": {
+                "ok": true,
+                "value": "t=true&f=false"
+            }
+        },
+        {
+            "id": "qs-build-empty-pairs",
+            "fn": "query_string.build",
+            "args": {
+                "pairs": []
+            },
+            "out": {
+                "ok": true,
+                "value": null
+            }
+        },
+        {
+            "id": "qs-extract-unmangled",
+            "fn": "query_string.extract",
+            "args": {
+                "query": "a.b=1&arr[]=x&arr[]=y&nested[k]=v",
+                "mode": "unmangled"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "a.b": "1",
+                    "arr": [
+                        "x",
+                        "y"
+                    ],
+                    "nested": {
+                        "k": "v"
+                    }
+                }
+            }
+        },
+        {
+            "id": "qs-extract-native-mangled",
+            "fn": "query_string.extract",
+            "args": {
+                "query": "a.b=1&a b=2",
+                "mode": "native"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "a_b": "2"
+                }
+            }
+        },
+        {
+            "id": "qs-extract-lossless",
+            "fn": "query_string.extract",
+            "args": {
+                "query": "a=1&a=2&b=3",
+                "mode": "lossless"
+            },
+            "out": {
+                "ok": true,
+                "value": {
+                    "a": "2",
+                    "b": "3"
+                }
+            }
+        },
+        {
+            "id": "qs-compose-native",
+            "fn": "query_string.compose",
+            "args": {
+                "data": {
+                    "a": "hello world",
+                    "arr": [
+                        "x",
+                        "y"
+                    ],
+                    "skip": null
+                },
+                "mode": "native",
+                "encoding": "rfc1738"
+            },
+            "out": {
+                "ok": true,
+                "value": "a=hello+world&arr%5B0%5D=x&arr%5B1%5D=y"
+            }
+        },
+        {
+            "id": "qs-compose-compatible-preserves-null",
+            "fn": "query_string.compose",
+            "args": {
+                "data": {
+                    "a": "1",
+                    "b": null,
+                    "c": [
+                        true,
+                        false
+                    ]
+                },
+                "mode": "compatible",
+                "encoding": "rfc3986"
+            },
+            "out": {
+                "ok": true,
+                "value": "a=1&c%5B0%5D=1&c%5B1%5D=0"
+            }
+        },
+        {
+            "id": "qs-compose-safe",
+            "fn": "query_string.compose",
+            "args": {
+                "data": {
+                    "a": "1",
+                    "b": null
+                },
+                "mode": "safe",
+                "encoding": "rfc3986"
+            },
+            "out": {
+                "ok": true,
+                "value": "a=1&b"
+            }
+        }
+    ]
+}
