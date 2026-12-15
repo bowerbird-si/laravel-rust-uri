@@ -30,7 +30,7 @@ count = 323
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-15
 
 # ---------------------------------------------------------------------------
@@ -40,173 +40,461 @@ verified = 2026-12-15
 [[ability]]
 id = "uri_string.parse"
 upstream = "UriString::parse($uri)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-parse-full-http",
+  "conformance/fixtures/uri_string.json#uristring-parse-empty",
+  "conformance/fixtures/uri_string.json#uristring-parse-shortcuts-query-frag",
+  "conformance/fixtures/uri_string.json#uristring-parse-shortcuts-triple-slash",
+  "conformance/fixtures/uri_string.json#uristring-parse-network-path",
+  "conformance/fixtures/uri_string.json#uristring-parse-ipv6-zone",
+  "conformance/fixtures/uri_string.json#uristring-parse-ipvfuture",
+  "conformance/fixtures/uri_string.json#uristring-parse-leading-zero-port",
+  "conformance/fixtures/uri_string.json#uristring-parse-zero-port",
+  "conformance/fixtures/uri_string.json#uristring-parse-invalid-control-char",
+  "conformance/fixtures/uri_string.json#uristring-parse-invalid-scheme-digit",
+  "conformance/fixtures/uri_string.json#uristring-parse-invalid-colon-first-segment",
+  "conformance/fixtures/uri_string.json#uristring-parse-invalid-leading-colon",
+  "conformance/fixtures/uri_string.json#uristring-parse-invalid-port-alpha",
+]
 
 [[ability]]
 id = "uri_string.parse_authority"
 upstream = "UriString::parseAuthority($authority)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-parse-authority-userinfo-port",
+  "conformance/fixtures/uri_string.json#uristring-parse-authority-double-at-rejected",
+  "conformance/fixtures/uri_string.json#uristring-parse-authority-empty",
+  "conformance/fixtures/uri_string.json#uristring-parse-authority-null",
+]
 
 [[ability]]
 id = "uri_string.build"
 upstream = "UriString::build(), UriString::buildUri(), UriString::buildAuthority()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-build-full",
+  "conformance/fixtures/uri_string.json#uristring-build-authority-no-host-with-port-err",
+  "conformance/fixtures/uri_string.json#uristring-build-uri-authority-relative-path-err",
+  "conformance/fixtures/uri_string.json#uristring-build-uri-no-auth-double-slash-err",
+]
 
 [[ability]]
 id = "uri_string.normalize"
 upstream = "UriString::normalize(), UriString::parseNormalized()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-normalize-case-and-dots",
+  "conformance/fixtures/uri_string.json#uristring-normalize-idn-host",
+  "conformance/fixtures/uri_string.json#uristring-normalize-protect-double-slash-path",
+]
 
 [[ability]]
 id = "uri_string.normalize_authority"
 upstream = "UriString::normalizeAuthority($authority)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-normalize-authority",
+]
 
 [[ability]]
 id = "uri_string.resolve"
 upstream = "UriString::resolve($uri, $baseUri)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-resolve-empty-drops-base-fragment",
+  "conformance/fixtures/uri_string.json#uristring-resolve-relative-without-base-err",
+  "crates/laravel-rust-uri-core/tests/conformance.rs::rfc3986_resolution",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-01-g-h",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-02-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-03-dot-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-04-g-slash",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-05-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-06-double-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-07-query-y",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-08-g-query-y",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-09-fragment-s",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-10-g-fragment-s",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-11-g-query-y-fragment-s",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-12-semi-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-13-g-semi-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-14-g-semi-x-query-y-fragment-s",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-15-empty",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-16-dot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-17-dot-slash",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-18-dotdot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-19-dotdot-slash",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-20-dotdot-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-21-dotdot-dotdot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-22-dotdot-dotdot-slash",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-23-dotdot-dotdot-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-01-excess-dotdot-3",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-02-excess-dotdot-4",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-03-slash-dot-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-04-slash-dotdot-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-05-g-dot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-06-dot-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-07-g-dotdot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-08-dotdot-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-09-dot-slash-dotdot-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-10-dot-slash-g-slash-dot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-11-g-slash-dot-slash-h",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-12-g-slash-dotdot-slash-h",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-13-g-semi-x-eq-1-slash-dot-slash-y",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-14-g-semi-x-eq-1-slash-dotdot-slash-y",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-15-g-query-y-slash-dot-slash-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-16-g-query-y-slash-dotdot-slash-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-17-g-hash-s-slash-dot-slash-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-18-g-hash-s-slash-dotdot-slash-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-19-strict-http-g",
+]
 
 [[ability]]
 id = "uri_string.remove_dot_segments"
 upstream = "UriString::removeDotSegments($path)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-remove-dot-segments-overshoot",
+  "conformance/fixtures/uri_string.json#uristring-remove-dot-segments-lone-dot",
+  "conformance/fixtures/uri_string.json#uristring-remove-dot-segments-lone-dotdot",
+]
 
 [[ability]]
 id = "uri_string.to_iri_string"
 upstream = "UriString::toIriString($uri)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-to-iri-string",
+]
 
 [[ability]]
 id = "uri_string.contains_rfc3986_chars"
 upstream = "UriString::containsRfc3986Chars($uri)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-contains-rfc3986-valid",
+  "conformance/fixtures/uri_string.json#uristring-contains-rfc3986-unicode-false",
+]
 
 [[ability]]
 id = "uri_string.contains_rfc3987_chars"
 upstream = "UriString::containsRfc3987Chars($uri)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-contains-rfc3987-unicode-true",
+  "conformance/fixtures/uri_string.json#uristring-contains-rfc3987-space-false",
+]
 
 [[ability]]
 id = "uri_string.is_valid_scheme"
 upstream = "UriString::isValidScheme($scheme)"
-status = "planned"
+status = "covered"
 
 # ---------------------------------------------------------------------------
 # Encoder (league/uri-interfaces)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
+  "conformance/fixtures/uri_string.json#uristring-is-valid-scheme-valid",
+  "conformance/fixtures/uri_string.json#uristring-is-valid-scheme-invalid",
+]
 
 [[ability]]
 id = "encoder.userinfo"
 upstream = "Encoder::encode/normalize/isEncoded for User, Password, UserInfo"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::encoder_operations",
+  "conformance/fixtures/encoder.json#encoder-user-encode",
+  "conformance/fixtures/encoder.json#encoder-user-normalize",
+  "conformance/fixtures/encoder.json#encoder-user-is-encoded-true",
+  "conformance/fixtures/encoder.json#encoder-user-is-encoded-false",
+  "conformance/fixtures/encoder.json#encoder-password-encode-preserves-colon",
+  "conformance/fixtures/encoder.json#encoder-password-normalize",
+  "conformance/fixtures/encoder.json#encoder-userinfo-encode",
+  "conformance/fixtures/encoder.json#encoder-userinfo-normalize",
+  "conformance/fixtures/encoder.json#encoder-userinfo-is-encoded",
+]
 
 [[ability]]
 id = "encoder.path"
 upstream = "Encoder::encodePath(), decodePath(), normalizePath(), isPathEncoded()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::encoder_operations",
+  "conformance/fixtures/encoder.json#encoder-path-encode",
+  "conformance/fixtures/encoder.json#encoder-path-decode",
+  "conformance/fixtures/encoder.json#encoder-path-normalize",
+  "conformance/fixtures/encoder.json#encoder-path-is-encoded-true",
+  "conformance/fixtures/encoder.json#encoder-path-is-encoded-false",
+]
 
 [[ability]]
 id = "encoder.query_fragment"
 upstream = "Encoder::encodeQueryOrFragment(), encodeQueryKeyValue(), decode/normalize/isEncoded for Query & Fragment"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::encoder_operations",
+  "conformance/fixtures/encoder.json#encoder-query-encode",
+  "conformance/fixtures/encoder.json#encoder-query-key-value",
+  "conformance/fixtures/encoder.json#encoder-query-decode",
+  "conformance/fixtures/encoder.json#encoder-query-normalize",
+  "conformance/fixtures/encoder.json#encoder-query-is-encoded",
+  "conformance/fixtures/encoder.json#encoder-fragment-decode",
+  "conformance/fixtures/encoder.json#encoder-fragment-normalize",
+  "conformance/fixtures/encoder.json#encoder-fragment-is-encoded",
+]
 
 [[ability]]
 id = "encoder.host"
 upstream = "Encoder::normalizeHost($host)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::encoder_operations",
+  "conformance/fixtures/encoder.json#encoder-host-normalize-domain",
+  "conformance/fixtures/encoder.json#encoder-host-normalize-ipv6",
+]
 
 [[ability]]
 id = "encoder.decode"
 upstream = "Encoder::decodeAll(), decodeNecessary(), decodeUnreservedCharacters()"
-status = "planned"
+status = "covered"
 core = true
 
 # ---------------------------------------------------------------------------
 # HostRecord, IDNA, IPv4, IPv6 (league/uri-interfaces)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::encoder_operations",
+  "conformance/fixtures/encoder.json#encoder-decode-all",
+  "conformance/fixtures/encoder.json#encoder-decode-necessary",
+  "conformance/fixtures/encoder.json#encoder-decode-unreserved",
+]
 
 [[ability]]
 id = "host.parse"
 upstream = "HostRecord::from(), parse(), isValid(), HostType, HostFormat"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
+  "conformance/fixtures/host_and_ip.json#host-domain-ascii",
+  "conformance/fixtures/host_and_ip.json#host-domain-unicode",
+  "conformance/fixtures/host_and_ip.json#host-domain-punycode",
+  "conformance/fixtures/host_and_ip.json#host-percent-encoded-regname",
+  "conformance/fixtures/host_and_ip.json#host-ipv4-canonical",
+  "conformance/fixtures/host_and_ip.json#host-ipv4-hex-regname",
+  "conformance/fixtures/host_and_ip.json#host-ipv6-basic",
+  "conformance/fixtures/host_and_ip.json#host-ipv6-link-local-zone",
+  "conformance/fixtures/host_and_ip.json#host-ipv6-non-link-local-zone-rejected",
+  "conformance/fixtures/host_and_ip.json#host-ipvfuture",
+  "conformance/fixtures/host_and_ip.json#host-ipvfuture-v4-rejected",
+  "conformance/fixtures/host_and_ip.json#host-empty",
+  "conformance/fixtures/host_and_ip.json#host-null",
+  "conformance/fixtures/host_and_ip.json#host-invalid-space",
+  "conformance/fixtures/host_and_ip.json#host-invalid-unclosed-bracket",
+  "conformance/fixtures/host_and_ip.json#host-invalid-underscore-not-domain",
+]
 
 [[ability]]
 id = "host.classification"
 upstream = "HostRecord::isIpv4/isIpv6/isIpvFuture/isIp/isRegisteredName/isDomain, ipVersion(), ipValue(), hasZoneIdentifier()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
+  "conformance/fixtures/host_and_ip.json#host-domain-ascii",
+  "conformance/fixtures/host_and_ip.json#host-domain-unicode",
+  "conformance/fixtures/host_and_ip.json#host-domain-punycode",
+  "conformance/fixtures/host_and_ip.json#host-percent-encoded-regname",
+  "conformance/fixtures/host_and_ip.json#host-ipv4-canonical",
+  "conformance/fixtures/host_and_ip.json#host-ipv4-hex-regname",
+  "conformance/fixtures/host_and_ip.json#host-ipv6-basic",
+  "conformance/fixtures/host_and_ip.json#host-ipv6-link-local-zone",
+  "conformance/fixtures/host_and_ip.json#host-ipv6-non-link-local-zone-rejected",
+  "conformance/fixtures/host_and_ip.json#host-ipvfuture",
+  "conformance/fixtures/host_and_ip.json#host-ipvfuture-v4-rejected",
+  "conformance/fixtures/host_and_ip.json#host-empty",
+  "conformance/fixtures/host_and_ip.json#host-null",
+  "conformance/fixtures/host_and_ip.json#host-invalid-underscore-not-domain",
+  "crates/laravel-rust-uri-core/tests/security.rs::canonical_ip_recognizes_alternate_spellings",
+]
 
 [[ability]]
 id = "host.conversions"
 upstream = "HostRecord::toAscii(), toUnicode(), percentEncoded()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
+  "conformance/fixtures/host_and_ip.json#host-domain-ascii",
+  "conformance/fixtures/host_and_ip.json#host-domain-unicode",
+  "conformance/fixtures/host_and_ip.json#host-domain-punycode",
+  "conformance/fixtures/host_and_ip.json#host-percent-encoded-regname",
+  "conformance/fixtures/host_and_ip.json#host-ipv4-canonical",
+  "conformance/fixtures/host_and_ip.json#host-ipv4-hex-regname",
+  "conformance/fixtures/host_and_ip.json#host-ipv6-basic",
+  "conformance/fixtures/host_and_ip.json#host-ipv6-link-local-zone",
+  "conformance/fixtures/host_and_ip.json#host-ipvfuture",
+  "conformance/fixtures/host_and_ip.json#host-empty",
+  "conformance/fixtures/host_and_ip.json#host-null",
+  "conformance/fixtures/host_and_ip.json#host-invalid-underscore-not-domain",
+]
 
 [[ability]]
 id = "idna.to_ascii"
 upstream = "Idna\\Converter::toAscii(), toAsciiOrFail(), Option, Result, Error"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Rust UTS #46 validation reports a general disallowed-input diagnostic where PHP exposes individual ICU validation flags."
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
+  "conformance/fixtures/host_and_ip.json#idna-to-ascii-german-sharp-s-default",
+  "conformance/fixtures/host_and_ip.json#idna-to-ascii-german-sharp-s-transitional",
+  "conformance/fixtures/host_and_ip.json#idna-to-ascii-invalid-leading-hyphen",
+]
 
 [[ability]]
 id = "idna.to_unicode"
 upstream = "Idna\\Converter::toUnicode(), toUnicodeOrFail(), isIdn()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Rust UTS #46 validation reports a general disallowed-input diagnostic where PHP exposes individual ICU validation flags."
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
+  "conformance/fixtures/host_and_ip.json#idna-to-unicode-punycode",
+  "conformance/fixtures/host_and_ip.json#idna-to-unicode-ascii",
+]
 
 [[ability]]
 id = "ipv4.convert"
 upstream = "IPv4\\Converter::isIpv4(), toDecimal(), toOctal(), toHexadecimal()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
+  "conformance/fixtures/host_and_ip.json#ipv4-canonical",
+  "conformance/fixtures/host_and_ip.json#ipv4-loopback-canonical",
+  "conformance/fixtures/host_and_ip.json#ipv4-decimal-int",
+  "conformance/fixtures/host_and_ip.json#ipv4-hex-single",
+  "conformance/fixtures/host_and_ip.json#ipv4-octal-loopback",
+  "conformance/fixtures/host_and_ip.json#ipv4-two-part-short",
+  "conformance/fixtures/host_and_ip.json#ipv4-trailing-dot",
+  "conformance/fixtures/host_and_ip.json#ipv4-mapped-ipv6",
+  "conformance/fixtures/host_and_ip.json#ipv4-6to4-ipv6",
+  "conformance/fixtures/host_and_ip.json#ipv4-overflow-not-ip",
+  "conformance/fixtures/host_and_ip.json#ipv4-domain-not-ip",
+]
 
 [[ability]]
 id = "ipv4.ipv6_mapping"
 upstream = "IPv4\\Converter::toIPv6Using6to4(), toIPv6UsingMapping()"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
+  "conformance/fixtures/host_and_ip.json#ipv4-canonical",
+  "conformance/fixtures/host_and_ip.json#ipv4-loopback-canonical",
+  "conformance/fixtures/host_and_ip.json#ipv4-decimal-int",
+  "conformance/fixtures/host_and_ip.json#ipv4-hex-single",
+  "conformance/fixtures/host_and_ip.json#ipv4-octal-loopback",
+  "conformance/fixtures/host_and_ip.json#ipv4-two-part-short",
+  "conformance/fixtures/host_and_ip.json#ipv4-trailing-dot",
+  "conformance/fixtures/host_and_ip.json#ipv4-mapped-ipv6",
+  "conformance/fixtures/host_and_ip.json#ipv4-6to4-ipv6",
+]
 
 [[ability]]
 id = "ipv6.convert"
 upstream = "IPv6\\Converter::isIpv6(), compress(), compressIp(), expand(), expandIp(), normalize()"
-status = "planned"
+status = "covered"
 core = true
 
 # ---------------------------------------------------------------------------
 # QueryString & KeyValuePair\Converter (league/uri-interfaces)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
+  "conformance/fixtures/host_and_ip.json#ipv6-compress-and-expand",
+  "conformance/fixtures/host_and_ip.json#ipv6-loopback-zone-rejected",
+  "conformance/fixtures/host_and_ip.json#ipv6-link-local-zone",
+  "conformance/fixtures/host_and_ip.json#ipv6-compress-ip",
+  "conformance/fixtures/host_and_ip.json#ipv6-expand-ip",
+  "conformance/fixtures/host_and_ip.json#ipv6-compress-ip-invalid",
+]
 
 [[ability]]
 id = "query_string.parse"
 upstream = "QueryString::parse(), parseFromValue(), KeyValuePair\\Converter::toPairs()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::query_string_operations",
+  "conformance/fixtures/query_string.json#qs-parse-rfc3986-basic",
+  "conformance/fixtures/query_string.json#qs-parse-rfc1738-plus",
+  "conformance/fixtures/query_string.json#qs-parse-form-data",
+  "conformance/fixtures/query_string.json#qs-parse-custom-separator",
+  "conformance/fixtures/query_string.json#qs-parse-null",
+  "conformance/fixtures/query_string.json#qs-parse-empty",
+]
 
 [[ability]]
 id = "query_string.build"
 upstream = "QueryString::build(), buildFromPairs(), KeyValuePair\\Converter::toValue(), StringCoercionMode"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::query_string_operations",
+  "conformance/fixtures/query_string.json#qs-build-rfc3986",
+  "conformance/fixtures/query_string.json#qs-build-rfc1738",
+  "conformance/fixtures/query_string.json#qs-build-coercion-native-bool",
+  "conformance/fixtures/query_string.json#qs-build-coercion-ecmascript-bool",
+  "conformance/fixtures/query_string.json#qs-build-empty-pairs",
+]
 
 [[ability]]
 id = "query_string.extract"
 upstream = "QueryString::extract(), extractFromValue(), convert(), QueryExtractMode"
-status = "planned"
+status = "diverged"
+reason = "Query extraction caps input size and bracket depth to bound work on untrusted strings."
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::query_string_operations",
+  "conformance/fixtures/query_string.json#qs-extract-unmangled",
+  "conformance/fixtures/query_string.json#qs-extract-native-mangled",
+  "conformance/fixtures/query_string.json#qs-extract-lossless",
+  "crates/laravel-rust-uri-core/tests/security.rs::template_pattern_and_query_work_is_bounded",
+]
 
 [[ability]]
 id = "query_string.compose"
 upstream = "QueryString::compose(), composeFromValue(), QueryComposeMode"
-status = "planned"
+status = "diverged"
+reason = "Structured query composition caps nesting depth and output size to bound traversal and allocation."
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::query_string_operations",
+  "conformance/fixtures/query_string.json#qs-compose-native",
+  "conformance/fixtures/query_string.json#qs-compose-compatible-preserves-null",
+  "conformance/fixtures/query_string.json#qs-compose-safe",
+]
 
 # ---------------------------------------------------------------------------
 # Uri (league/uri)
@@ -215,233 +503,647 @@ status = "planned"
 [[ability]]
 id = "uri.parse"
 upstream = "Uri::new(), tryNew(), parse($uri, $baseUri)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-new-http-full",
+  "conformance/fixtures/uri.json#uri-new-http-non-default-port",
+  "conformance/fixtures/uri.json#uri-new-idn-unicode",
+  "conformance/fixtures/uri.json#uri-new-internal-space-encoded",
+  "conformance/fixtures/uri.json#uri-new-leading-space-rejected",
+  "conformance/fixtures/uri.json#uri-new-http-empty-host-rejected",
+  "conformance/fixtures/uri.json#uri-new-ws-with-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-new-ftp-with-query-rejected",
+  "conformance/fixtures/uri.json#uri-new-blob-valid",
+  "conformance/fixtures/uri.json#uri-new-blob-null-origin",
+  "conformance/fixtures/uri.json#uri-new-blob-invalid-uuid-rejected",
+  "conformance/fixtures/uri.json#uri-new-mailto-valid",
+  "conformance/fixtures/uri.json#uri-new-mailto-invalid-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-new-about-valid",
+  "conformance/fixtures/uri.json#uri-new-about-with-authority-rejected",
+  "conformance/fixtures/uri.json#uri-new-urn-valid",
+  "conformance/fixtures/uri.json#uri-new-urn-invalid-rejected",
+  "conformance/fixtures/uri.json#uri-new-telnet-valid",
+  "conformance/fixtures/uri.json#uri-new-telnet-path-rejected",
+  "conformance/fixtures/uri.json#uri-new-ldap-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-parse-with-base",
+  "conformance/fixtures/uri.json#uri-parse-invalid-returns-null",
+]
 
 [[ability]]
 id = "uri.from_components"
 upstream = "Uri::fromComponents(), toComponents()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-from-components",
+]
 
 [[ability]]
 id = "uri.from_server"
 upstream = "Uri::fromServer($server)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-from-server-basic-https",
+  "conformance/fixtures/uri.json#uri-from-server-ipv6-addr",
+]
 
 [[ability]]
 id = "uri.from_template"
 upstream = "Uri::fromTemplate($template, $variables)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-from-template",
+]
 
 [[ability]]
 id = "uri.accessors"
 upstream = "Uri::getScheme/Authority/UserInfo/Username/Password/Host/UnicodeHost/Port/Path/Query/Fragment and host predicates"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-new-http-full",
+  "conformance/fixtures/uri.json#uri-new-http-non-default-port",
+  "conformance/fixtures/uri.json#uri-new-idn-unicode",
+  "conformance/fixtures/uri.json#uri-new-internal-space-encoded",
+  "conformance/fixtures/uri.json#uri-new-leading-space-rejected",
+  "conformance/fixtures/uri.json#uri-new-http-empty-host-rejected",
+  "conformance/fixtures/uri.json#uri-new-ws-with-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-new-ftp-with-query-rejected",
+  "conformance/fixtures/uri.json#uri-new-blob-valid",
+  "conformance/fixtures/uri.json#uri-new-blob-null-origin",
+  "conformance/fixtures/uri.json#uri-new-blob-invalid-uuid-rejected",
+  "conformance/fixtures/uri.json#uri-new-mailto-valid",
+  "conformance/fixtures/uri.json#uri-new-mailto-invalid-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-new-about-valid",
+  "conformance/fixtures/uri.json#uri-new-about-with-authority-rejected",
+  "conformance/fixtures/uri.json#uri-new-urn-valid",
+  "conformance/fixtures/uri.json#uri-new-urn-invalid-rejected",
+  "conformance/fixtures/uri.json#uri-new-telnet-valid",
+  "conformance/fixtures/uri.json#uri-new-telnet-path-rejected",
+  "conformance/fixtures/uri.json#uri-new-ldap-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-classify-absolute-http",
+  "conformance/fixtures/uri.json#uri-classify-network-path",
+  "conformance/fixtures/uri.json#uri-classify-absolute-path",
+  "conformance/fixtures/uri.json#uri-classify-relative-path",
+  "conformance/fixtures/uri.json#uri-classify-opaque-mailto",
+  "conformance/fixtures/uri.json#uri-classify-ipv6-host",
+  "crates/laravel-rust-uri-core/tests/security.rs::password_debug_and_errors_are_redacted",
+]
 
 [[ability]]
 id = "uri.serializers"
 upstream = "Uri::toString(), toAsciiString(), toUnicodeString(), toDisplayString()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-new-http-full",
+  "conformance/fixtures/uri.json#uri-new-http-non-default-port",
+  "conformance/fixtures/uri.json#uri-new-idn-unicode",
+  "conformance/fixtures/uri.json#uri-new-internal-space-encoded",
+  "conformance/fixtures/uri.json#uri-new-leading-space-rejected",
+  "conformance/fixtures/uri.json#uri-new-http-empty-host-rejected",
+  "conformance/fixtures/uri.json#uri-new-ws-with-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-new-ftp-with-query-rejected",
+  "conformance/fixtures/uri.json#uri-new-blob-valid",
+  "conformance/fixtures/uri.json#uri-new-blob-null-origin",
+  "conformance/fixtures/uri.json#uri-new-blob-invalid-uuid-rejected",
+  "conformance/fixtures/uri.json#uri-new-mailto-valid",
+  "conformance/fixtures/uri.json#uri-new-mailto-invalid-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-new-about-valid",
+  "conformance/fixtures/uri.json#uri-new-about-with-authority-rejected",
+  "conformance/fixtures/uri.json#uri-new-urn-valid",
+  "conformance/fixtures/uri.json#uri-new-urn-invalid-rejected",
+  "conformance/fixtures/uri.json#uri-new-telnet-valid",
+  "conformance/fixtures/uri.json#uri-new-telnet-path-rejected",
+  "conformance/fixtures/uri.json#uri-new-ldap-fragment-rejected",
+]
 
 [[ability]]
 id = "uri.modifiers"
 upstream = "Uri::withScheme/UserInfo/Username/Password/Host/Port/Path/Query/Fragment"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-modify-chain",
+  "conformance/fixtures/uri.json#uri-modify-username-and-password",
+]
 
 [[ability]]
 id = "uri.scheme_validation"
 upstream = "Uri scheme-specific validation (http, https, ws, wss, ftp, blob, mailto, data, file, urn, about, javascript, ldap, telnet, vnc)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-new-http-empty-host-rejected",
+  "conformance/fixtures/uri.json#uri-new-ws-with-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-new-ftp-with-query-rejected",
+  "conformance/fixtures/uri.json#uri-new-blob-valid",
+  "conformance/fixtures/uri.json#uri-new-blob-null-origin",
+  "conformance/fixtures/uri.json#uri-new-blob-invalid-uuid-rejected",
+  "conformance/fixtures/uri.json#uri-new-mailto-valid",
+  "conformance/fixtures/uri.json#uri-new-mailto-invalid-fragment-rejected",
+  "conformance/fixtures/uri.json#uri-new-about-valid",
+  "conformance/fixtures/uri.json#uri-new-about-with-authority-rejected",
+  "conformance/fixtures/uri.json#uri-new-urn-valid",
+  "conformance/fixtures/uri.json#uri-new-urn-invalid-rejected",
+  "conformance/fixtures/uri.json#uri-new-telnet-valid",
+  "conformance/fixtures/uri.json#uri-new-telnet-path-rejected",
+  "conformance/fixtures/uri.json#uri-new-ldap-fragment-rejected",
+]
 
 [[ability]]
 id = "uri.normalize"
 upstream = "Uri::normalize()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-normalize-special-empty-path",
+  "conformance/fixtures/uri.json#uri-normalize-dots-and-encoding",
+]
 
 [[ability]]
 id = "uri.resolve"
 upstream = "Uri::resolve($uri)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-resolve-base",
+  "crates/laravel-rust-uri-core/tests/conformance.rs::rfc3986_resolution",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-01-g-h",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-02-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-03-dot-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-04-g-slash",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-05-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-06-double-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-07-query-y",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-08-g-query-y",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-09-fragment-s",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-10-g-fragment-s",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-11-g-query-y-fragment-s",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-12-semi-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-13-g-semi-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-14-g-semi-x-query-y-fragment-s",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-15-empty",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-16-dot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-17-dot-slash",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-18-dotdot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-19-dotdot-slash",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-20-dotdot-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-21-dotdot-dotdot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-22-dotdot-dotdot-slash",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.1-23-dotdot-dotdot-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-01-excess-dotdot-3",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-02-excess-dotdot-4",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-03-slash-dot-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-04-slash-dotdot-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-05-g-dot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-06-dot-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-07-g-dotdot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-08-dotdot-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-09-dot-slash-dotdot-slash-g",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-10-dot-slash-g-slash-dot",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-11-g-slash-dot-slash-h",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-12-g-slash-dotdot-slash-h",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-13-g-semi-x-eq-1-slash-dot-slash-y",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-14-g-semi-x-eq-1-slash-dotdot-slash-y",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-15-g-query-y-slash-dot-slash-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-16-g-query-y-slash-dotdot-slash-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-17-g-hash-s-slash-dot-slash-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-18-g-hash-s-slash-dotdot-slash-x",
+  "conformance/fixtures/rfc3986_resolution.json#rfc3986-5.4.2-19-strict-http-g",
+]
 
 [[ability]]
 id = "uri.relativize"
 upstream = "Uri::relativize($uri)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-relativize-sibling",
+  "conformance/fixtures/uri.json#uri-relativize-same-path-different-query",
+  "conformance/fixtures/uri.json#uri-relativize-same-uri",
+  "conformance/fixtures/uri.json#uri-relativize-cross-host-unchanged",
+  "conformance/fixtures/uri.json#uri-relativize-colon-in-segment",
+]
 
 [[ability]]
 id = "uri.equals"
 upstream = "Uri::equals($uri, $mode), isSameDocument($uri), UriComparisonMode"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-equals-fragment-modes",
+]
 
 [[ability]]
 id = "uri.origin"
 upstream = "Uri::getOrigin(), isSameOrigin($uri), isCrossOrigin($uri)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-origin-ipv4-hex-same-as-canonical",
+  "conformance/fixtures/uri.json#uri-origin-ipv4-octal-same-as-canonical",
+  "conformance/fixtures/uri.json#uri-origin-ipv6-compressed",
+  "conformance/fixtures/uri.json#uri-origin-blob-inherits-origin",
+  "conformance/fixtures/uri.json#uri-origin-opaque-null",
+]
 
 [[ability]]
 id = "uri.classification"
 upstream = "Uri::isAbsolute(), isOpaque(), isNetworkPath(), isAbsolutePath(), isRelativePath()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
+  "conformance/fixtures/uri.json#uri-classify-absolute-http",
+  "conformance/fixtures/uri.json#uri-classify-network-path",
+  "conformance/fixtures/uri.json#uri-classify-absolute-path",
+  "conformance/fixtures/uri.json#uri-classify-relative-path",
+  "conformance/fixtures/uri.json#uri-classify-opaque-mailto",
+  "conformance/fixtures/uri.json#uri-classify-ipv6-host",
+]
 
 [[ability]]
 id = "uri.data"
 upstream = "Uri::fromData(), RFC 2397 data: validation, fromFileContents(), toFileContents()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Local typed streams use a caller-supplied media type or bounded built-in detection in place of PHP stream wrappers and fileinfo."
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::data_and_file_uris",
+  "conformance/fixtures/data_and_file.json#data-from-data-default-mime",
+  "conformance/fixtures/data_and_file.json#data-from-data-custom-mime-params",
+  "conformance/fixtures/data_and_file.json#data-from-data-invalid-mime-rejected",
+  "conformance/fixtures/data_and_file.json#data-from-data-base64-param-rejected",
+  "conformance/fixtures/data_and_file.json#data-parse-empty-path-defaults",
+  "conformance/fixtures/data_and_file.json#data-parse-comma-only-defaults",
+  "conformance/fixtures/data_and_file.json#data-parse-valid-base64",
+  "conformance/fixtures/data_and_file.json#data-parse-invalid-base64-rejected",
+  "conformance/fixtures/data_and_file.json#data-parse-missing-comma-rejected",
+  "conformance/fixtures/data_and_file.json#data-file-contents-roundtrip",
+]
 
 [[ability]]
 id = "uri.file_unix"
 upstream = "Uri::fromUnixPath(), toUnixPath(), isLocalFile()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::data_and_file_uris",
+  "conformance/fixtures/data_and_file.json#file-unix-absolute",
+  "conformance/fixtures/data_and_file.json#file-unix-relative",
+]
 
 [[ability]]
 id = "uri.file_windows"
 upstream = "Uri::fromWindowsPath(), toWindowsPath()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::data_and_file_uris",
+  "conformance/fixtures/data_and_file.json#file-windows-drive",
+  "conformance/fixtures/data_and_file.json#file-windows-pipe-drive",
+  "conformance/fixtures/data_and_file.json#file-windows-unc",
+  "conformance/fixtures/data_and_file.json#file-windows-relative",
+]
 
 [[ability]]
 id = "uri.file_rfc8089"
 upstream = "Uri::fromRfc8089(), toRfc8089()"
-status = "planned"
+status = "covered"
 
 # ---------------------------------------------------------------------------
 # Http & HttpFactory (league/uri)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::data_and_file_uris",
+  "conformance/fixtures/data_and_file.json#file-rfc8089-single-slash",
+  "conformance/fixtures/data_and_file.json#file-rfc8089-localhost-normalized",
+  "conformance/fixtures/data_and_file.json#file-rfc8089-remote-host",
+  "conformance/fixtures/data_and_file.json#file-rfc8089-non-file-rejected",
+]
 
 [[ability]]
 id = "http.parse_and_build"
 upstream = "Http::new(), tryNew(), parse(), fromComponents(), fromServer(), fromTemplate(), HttpFactory::createUri()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
+  "conformance/fixtures/http_builder_base.json#http-new-full",
+  "conformance/fixtures/http_builder_base.json#http-new-empty-defaults",
+  "conformance/fixtures/http_builder_base.json#http-new-port-65535-valid",
+  "conformance/fixtures/http_builder_base.json#http-new-port-65536-rejected",
+  "conformance/fixtures/http_builder_base.json#http-new-no-scheme-empty-host-rejected",
+  "conformance/fixtures/http_builder_base.json#http-new-double-slash-path-collapsed",
+  "conformance/fixtures/http_builder_base.json#http-factory-create",
+  "conformance/fixtures/http_builder_base.json#http-parse-with-base",
+  "conformance/fixtures/http_builder_base.json#http-from-components-empty-strips-delims",
+  "conformance/fixtures/http_builder_base.json#http-from-server",
+  "crates/laravel-rust-uri-core/tests/conformance.rs::psr7_template_constructor",
+]
 
 [[ability]]
 id = "http.psr7_semantics"
 upstream = "Http PSR-7 empty-string defaults, port 0..=65535 validation, no-scheme empty-host rejection, // path collapse"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
+  "conformance/fixtures/http_builder_base.json#http-new-full",
+  "conformance/fixtures/http_builder_base.json#http-new-empty-defaults",
+  "conformance/fixtures/http_builder_base.json#http-new-port-65535-valid",
+  "conformance/fixtures/http_builder_base.json#http-new-port-65536-rejected",
+  "conformance/fixtures/http_builder_base.json#http-new-no-scheme-empty-host-rejected",
+  "conformance/fixtures/http_builder_base.json#http-new-double-slash-path-collapsed",
+  "conformance/fixtures/http_builder_base.json#http-from-components-empty-strips-delims",
+]
 
 [[ability]]
 id = "http.modifiers"
 upstream = "Http::withScheme/UserInfo/Host/Port/Path/Query/Fragment"
-status = "planned"
+status = "covered"
 core = true
 
 # ---------------------------------------------------------------------------
 # Builder (league/uri)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
+  "conformance/fixtures/http_builder_base.json#http-modify-withers",
+]
 
 [[ability]]
 id = "builder.build"
 upstream = "Builder fluent setters, reset(), build($baseUri)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
+  "conformance/fixtures/http_builder_base.json#builder-full-uri",
+  "conformance/fixtures/http_builder_base.json#builder-authority-and-base",
+  "conformance/fixtures/http_builder_base.json#builder-reset",
+  "conformance/fixtures/http_builder_base.json#builder-port-without-host-err",
+  "conformance/fixtures/http_builder_base.json#builder-invalid-scheme-err",
+]
 
 [[ability]]
 id = "builder.validate"
 upstream = "Builder::validate($baseUri), guard($baseUri)"
-status = "planned"
+status = "covered"
 
 # ---------------------------------------------------------------------------
 # BaseUri, UriInfo, UriResolver (league/uri)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
+  "conformance/fixtures/http_builder_base.json#builder-full-uri",
+  "conformance/fixtures/http_builder_base.json#builder-authority-and-base",
+  "conformance/fixtures/http_builder_base.json#builder-reset",
+  "conformance/fixtures/http_builder_base.json#builder-port-without-host-err",
+  "conformance/fixtures/http_builder_base.json#builder-invalid-scheme-err",
+]
 
 [[ability]]
 id = "base_uri.resolve_relativize"
 upstream = "BaseUri::from(), resolve(), relativize(), UriResolver"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
+  "conformance/fixtures/http_builder_base.json#baseuri-resolve-and-relativize",
+  "conformance/fixtures/http_builder_base.json#baseuri-same-document-query-order",
+  "conformance/fixtures/http_builder_base.json#baseuri-idn-and-ipv4",
+  "conformance/fixtures/http_builder_base.json#baseuri-ipv4-hex-has-ipv4",
+]
 
 [[ability]]
 id = "base_uri.info"
 upstream = "BaseUri / UriInfo origin, isCrossOrigin, isSameDocument (sorted query), hasIdn, hasIPv4, file helpers"
-status = "planned"
+status = "covered"
 
 # ---------------------------------------------------------------------------
 # UriScheme & SchemeType (league/uri)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
+  "conformance/fixtures/http_builder_base.json#baseuri-resolve-and-relativize",
+  "conformance/fixtures/http_builder_base.json#baseuri-same-document-query-order",
+  "conformance/fixtures/http_builder_base.json#baseuri-idn-and-ipv4",
+  "conformance/fixtures/http_builder_base.json#baseuri-ipv4-hex-has-ipv4",
+]
 
 [[ability]]
 id = "scheme.registry"
 upstream = "UriScheme::port(), type(), isWhatWgSpecial(), fromPort(), SchemeType"
-status = "planned"
+status = "covered"
 core = true
 
 # ---------------------------------------------------------------------------
 # UriTemplate (RFC 6570) (league/uri)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
+  "conformance/fixtures/http_builder_base.json#scheme-http",
+  "conformance/fixtures/http_builder_base.json#scheme-https",
+  "conformance/fixtures/http_builder_base.json#scheme-data",
+  "conformance/fixtures/http_builder_base.json#scheme-file",
+  "conformance/fixtures/http_builder_base.json#scheme-news",
+  "conformance/fixtures/http_builder_base.json#scheme-unknown",
+  "conformance/fixtures/http_builder_base.json#scheme-from-port-80",
+  "conformance/fixtures/http_builder_base.json#scheme-from-port-443",
+  "conformance/fixtures/http_builder_base.json#scheme-from-port-22",
+]
 
 [[ability]]
 id = "template.expand"
 upstream = "UriTemplate::expand(), expandOrFail() (RFC 6570 Levels 1-4)"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Template expansion caps template and expansion sizes to bound allocation for untrusted templates and values."
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_template_operations",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-var",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-hello",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-prefix",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-prefix-overflow",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-multi",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-list",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-list-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-keys",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-keys-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.3-reserved-var",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.3-reserved-hello",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.3-reserved-path",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.3-reserved-path-prefix",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.3-reserved-list-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.3-reserved-keys-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.4-fragment-var",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.4-fragment-hello",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.4-fragment-path-prefix",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.4-fragment-keys-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.5-label-var",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.5-label-multi",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.5-label-list-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.5-label-keys-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.6-path-var",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.6-path-multi-empty",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.6-path-prefix",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.6-path-list-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.7-pathparam-x-y-empty",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.7-pathparam-list-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.7-pathparam-keys-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.8-query-x-y-empty",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.8-query-list-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.8-query-keys-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.9-continuation-x-y-empty",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.9-continuation-list-explode",
+  "conformance/fixtures/uri_template.json#rfc6570-3.2.9-continuation-keys-explode",
+  "conformance/fixtures/uri_template.json#template-defaults-and-base-uri",
+  "conformance/fixtures/uri_template.json#template-expand-or-fail-missing-err",
+  "conformance/fixtures/uri_template.json#template-expand-list-with-prefix-err",
+  "crates/laravel-rust-uri-core/tests/security.rs::template_pattern_and_query_work_is_bounded",
+]
 
 [[ability]]
 id = "template.defaults"
 upstream = "UriTemplate::withDefaultVariables(), getDefaultVariables(), getVariableNames(), hasVariable()"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_template_operations",
+  "conformance/fixtures/uri_template.json#template-defaults-and-base-uri",
+  "crates/laravel-rust-uri-core/tests/conformance.rs::template_defaults_and_capture_shapes",
+]
 
 [[ability]]
 id = "template.extract"
 upstream = "UriTemplate::extract(), extractOrFail(), match(), ExtractionResult, ExtractionErrorReason"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Template extraction caps input size, expression count, and candidate search work."
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_template_operations",
+  "conformance/fixtures/uri_template.json#template-extract-path-and-query",
+  "conformance/fixtures/uri_template.json#template-extract-mismatch-failure",
+  "conformance/fixtures/uri_template.json#template-extract-or-fail-missing-err",
+  "crates/laravel-rust-uri-core/tests/conformance.rs::template_defaults_and_capture_shapes",
+  "crates/laravel-rust-uri-core/tests/security.rs::template_pattern_and_query_work_is_bounded",
+]
 
 [[ability]]
 id = "template.extract_typed"
 upstream = "ExtractionResult typed getters (string, strings, integer, integers, float, floats, boolean, booleans, host, hosts)"
-status = "planned"
+status = "covered"
 
 # ---------------------------------------------------------------------------
 # Urn (RFC 8141 / RFC 2141) (league/uri)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_template_operations",
+  "conformance/fixtures/uri_template.json#template-extract-typed-getters",
+  "crates/laravel-rust-uri-core/tests/conformance.rs::template_defaults_and_capture_shapes",
+]
 
 [[ability]]
 id = "urn.parse"
 upstream = "Urn::new(), parse(), fromString(), fromComponents(), fromRfc2141()"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::urn_operations",
+  "conformance/fixtures/urn.json#urn-new-basic",
+  "conformance/fixtures/urn.json#urn-new-with-rqf-components",
+  "conformance/fixtures/urn.json#urn-new-invalid-short-nid-rejected",
+  "conformance/fixtures/urn.json#urn-new-invalid-hyphen-nid-rejected",
+  "conformance/fixtures/urn.json#urn-parse-invalid-returns-null",
+  "conformance/fixtures/urn.json#urn-from-rfc2141",
+  "conformance/fixtures/urn.json#urn-from-components",
+]
 
 [[ability]]
 id = "urn.modifiers_and_serialize"
 upstream = "Urn::withNid/Nss/RComponent/QComponent/FComponent, toString(), toRfc2141(), toDisplayString(), toComponents()"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::urn_operations",
+  "conformance/fixtures/urn.json#urn-new-basic",
+  "conformance/fixtures/urn.json#urn-new-with-rqf-components",
+  "conformance/fixtures/urn.json#urn-new-invalid-short-nid-rejected",
+  "conformance/fixtures/urn.json#urn-new-invalid-hyphen-nid-rejected",
+  "conformance/fixtures/urn.json#urn-modify-components",
+]
 
 [[ability]]
 id = "urn.normalize_compare_resolve"
 upstream = "Urn::normalize(), equals(UrnComparisonMode), resolve($template)"
-status = "planned"
+status = "covered"
 
 # ---------------------------------------------------------------------------
 # UrlPattern & UrlPatternBuilder (league/uri)
 # ---------------------------------------------------------------------------
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::urn_operations",
+  "conformance/fixtures/urn.json#urn-normalize-case-and-percent",
+  "conformance/fixtures/urn.json#urn-equals-component-modes",
+  "conformance/fixtures/urn.json#urn-resolve-with-template",
+]
 
 [[ability]]
 id = "url_pattern.parse_and_builder"
 upstream = "UrlPattern::from(), parse(), UrlPatternBuilder, PatternType"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Custom expressions use the bounded Rust regex engine, which rejects PCRE-only constructs such as lookaround and backreferences."
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::url_pattern_operations",
+  "conformance/fixtures/url_pattern.json#urlpattern-named-path-segments",
+  "conformance/fixtures/url_pattern.json#urlpattern-wildcard-host-and-path",
+  "conformance/fixtures/url_pattern.json#urlpattern-regex-group-and-optional",
+  "conformance/fixtures/url_pattern.json#urlpattern-regex-group-mismatch",
+  "conformance/fixtures/url_pattern.json#urlpattern-case-insensitive",
+  "conformance/fixtures/url_pattern.json#urlpattern-relative-with-base-url",
+  "conformance/fixtures/url_pattern.json#urlpattern-query-and-fragment",
+  "conformance/fixtures/url_pattern.json#urlpattern-builder-components",
+  "conformance/fixtures/url_pattern.json#urlpattern-builder-relative",
+  "crates/laravel-rust-uri-core/tests/security.rs::template_pattern_and_query_work_is_bounded",
+]
 
 [[ability]]
 id = "url_pattern.match_and_extract"
 upstream = "UrlPattern::match(), extract(), hasVariable(), MatchMode"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::url_pattern_operations",
+  "conformance/fixtures/url_pattern.json#urlpattern-named-path-segments",
+  "conformance/fixtures/url_pattern.json#urlpattern-wildcard-host-and-path",
+  "conformance/fixtures/url_pattern.json#urlpattern-regex-group-and-optional",
+  "conformance/fixtures/url_pattern.json#urlpattern-regex-group-mismatch",
+  "conformance/fixtures/url_pattern.json#urlpattern-case-insensitive",
+  "conformance/fixtures/url_pattern.json#urlpattern-relative-with-base-url",
+  "conformance/fixtures/url_pattern.json#urlpattern-query-and-fragment",
+]
 
 [[ability]]
 id = "url_pattern.result_typed"
 upstream = "UrlPattern\\Result, ComponentResult typed getters (string, integer, float, boolean)"
-status = "planned"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::url_pattern_operations",
+  "conformance/fixtures/url_pattern.json#urlpattern-typed-getters",
+  "crates/laravel-rust-uri-core/tests/conformance.rs::url_pattern_typed_values",
+]

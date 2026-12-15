@@ -15,6 +15,7 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+laravel-rust-uri-core = { version = "0.1.0", path = "../laravel-rust-uri-core" }
 
 [lints]
 workspace = true
