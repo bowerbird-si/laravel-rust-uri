@@ -486,7 +486,7 @@ tests = [
 id = "query_string.extract"
 upstream = "QueryString::extract(), extractFromValue(), convert(), QueryExtractMode"
 status = "diverged"
-reason = "Extraction streams at most 10,000 pairs and applies a 1 MiB input and decoded-work budget and a 32-level bracket nesting cap. Excess returns UriError::Limit. Native extraction retains percent-decoded NUL bytes in keys."
+reason = "Extraction streams at most 10,000 pairs and applies a 1 MiB input and decoded-work budget, a 32-level bracket nesting cap, and a 16,384 structural node cap. Excess returns UriError::Limit. Native extraction retains percent-decoded NUL bytes in keys."
 tests = [
   "crates/laravel-rust-uri-core/tests/security.rs::query_pair_count_is_bounded_even_for_empty_pairs",
   "crates/laravel-rust-uri-core/tests/conformance.rs::native_query_extraction_retains_nul_in_keys",
@@ -1070,7 +1070,7 @@ tests = [
 id = "template.extract_typed"
 upstream = "ExtractionResult typed getters (string, strings, integer, integers, float, floats, boolean, booleans, host, hosts)"
 status = "diverged"
-reason = "Generic FromStr parsing returns None for missing, non-scalar or invalid input. PHP BackedEnum and DateTimeImmutable conversions and their dedicated list variants are runtime-specific."
+reason = "Generic FromStr parsing returns None for missing, non-scalar or invalid input. PHP's dedicated UnitEnum, BackedEnum, and DateTimeImmutable getters (and their list variants) are runtime-specific."
 
 # ---------------------------------------------------------------------------
 # Urn (RFC 8141 / RFC 2141) (league/uri)
@@ -1168,7 +1168,7 @@ tests = [
 id = "url_pattern.result_typed"
 upstream = "UrlPattern\\Result, ComponentResult typed getters (string, integer, float, boolean)"
 status = "diverged"
-reason = "Generic FromStr parsing returns None for missing or invalid values in place of PHP BackedEnum and DateTimeImmutable conversions."
+reason = "Generic FromStr parsing returns None for missing or invalid values in place of PHP UnitEnum, BackedEnum, and DateTimeImmutable conversions."
 tests = [
   "crates/laravel-rust-uri-core/tests/conformance.rs::reset_pattern_builder_and_parse_capture",
   "crates/laravel-rust-uri-core/tests/conformance.rs::url_pattern_operations",
@@ -1190,14 +1190,15 @@ tests = ["crates/laravel-rust-uri-core/tests/conformance.rs::http_template_expan
 
 [[ability]]
 id = "template.expand_php_uri_ext"
-upstream = "UriTemplate::expandToUri(), expandToUrl()"
+upstream = "UriTemplate::expandToUri(), expandToUriOrFail(), expandToUrl(), expandToUrlOrFail()"
 status = "diverged"
-reason = "The PHP 8.5 ext-uri native Uri\\Rfc3986\\Uri and Uri\\WhatWg\\Url wrappers are runtime-specific. Rust returns Uri from expand and Http from expand_to_http."
+reason = "expandToUrl and expandToUrlOrFail apply WHATWG URL parsing (such as normalizing legacy IPv4 hosts like 0x7f000001 to 127.0.0.1) via PHP 8.5 ext-uri wrappers; Rust returns RFC-style Uri from expand/expand_or_fail and built-in Http from expand_to_http/expand_to_http_or_fail."
 
 [[ability]]
 id = "query_string.raw_pairs"
 upstream = "KeyValuePair\\Converter::toPairs(), toValue(), withEncodingMap()"
-status = "covered"
+status = "diverged"
+reason = "Raw pair splitting and serialization cap queries at 1 MiB and 10,000 pairs, counting empty pairs, returning UriError::Limit."
 tests = [
   "crates/laravel-rust-uri-core/tests/conformance.rs::raw_query_pairs_preserve_escapes_and_use_ordered_encoding_maps",
   "crates/laravel-rust-uri-core/tests/security.rs::query_pair_count_is_bounded_even_for_empty_pairs",

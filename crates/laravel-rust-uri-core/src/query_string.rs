@@ -479,8 +479,10 @@ enum Node {
     Scalar(Scalar),
 }
 
+const MAX_EXTRACTION_NODES: usize = 16_384;
+
 impl QueryMap {
-    fn insert(&mut self, keys: &[&str], value: Scalar) -> Result<(), UriError> {
+    fn insert(&mut self, keys: &[&str], value: Scalar, node_budget: &mut usize) -> Result<(), UriError> {
         let Some((key, rest)) = keys.split_first() else {
             return Err(UriError::Value);
         };
@@ -494,23 +496,29 @@ impl QueryMap {
         {
             self.next_index = index.checked_add(1);
         }
-        let index = *self.indices.entry(key.clone()).or_insert_with(|| {
-            self.entries.push((key, Node::Scalar(Scalar::Null)));
-            self.entries.len() - 1
-        });
+        let index = if let Some(&index) = self.indices.get(&key) {
+            index
+        } else {
+            *node_budget = node_budget.checked_sub(1).ok_or(UriError::Limit)?;
+            let index = self.entries.len();
+            self.entries.push((key.clone(), Node::Scalar(Scalar::Null)));
+            self.indices.insert(key, index);
+            index
+        };
         let node = &mut self.entries[index].1;
         if rest.is_empty() {
             *node = Node::Scalar(value);
             return Ok(());
         }
         if !matches!(node, Node::Map(_)) {
+            *node_budget = node_budget.checked_sub(1).ok_or(UriError::Limit)?;
             *node = Node::Map(Self {
                 next_index: Some(0),
                 ..Self::default()
             });
         }
         match node {
-            Node::Map(map) => map.insert(rest, value),
+            Node::Map(map) => map.insert(rest, value, node_budget),
             Node::Scalar(_) => Err(UriError::Value),
         }
     }
@@ -560,6 +568,7 @@ fn convert_pairs(
         ..QueryMap::default()
     };
     let mut budget = MAX_QUERY;
+    let mut node_budget = MAX_EXTRACTION_NODES;
     for (index, pair) in pairs.into_iter().enumerate() {
         if index >= MAX_QUERY_PAIRS {
             return Err(UriError::Limit);
@@ -605,7 +614,7 @@ fn convert_pairs(
             None if mode == QueryExtractMode::Lossless => Scalar::Null,
             None => Scalar::String(String::new()),
         };
-        root.insert(&keys, value)?;
+        root.insert(&keys, value, &mut node_budget)?;
     }
     Ok(root.into_value())
 }

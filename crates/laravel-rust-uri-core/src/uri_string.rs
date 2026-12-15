@@ -367,6 +367,10 @@ pub fn resolve(reference: &str, base: Option<&str>) -> Result<String, UriError> 
     } else {
         reference
     };
+    crate::file_data::guard_data_uri_preflight(reference)?;
+    if let Some(base) = base {
+        crate::file_data::guard_data_uri_preflight(base)?;
+    }
     let mut target = parse(reference)?;
     let base = base.map(parse).transpose()?;
     if base.as_ref().unwrap_or(&target).scheme.is_none() {

@@ -439,6 +439,7 @@ impl Uri {
 
     /// Resolves a reference against this base. PHP: `Uri::resolve`.
     pub fn resolve(&self, target: &str) -> Result<Self, UriError> {
+        crate::file_data::guard_data_uri_preflight(target)?;
         Self::new(&uri_string::resolve(target, Some(self.as_str()))?)
     }
 

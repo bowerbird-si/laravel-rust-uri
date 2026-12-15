@@ -1127,6 +1127,13 @@ fn reconciles_template_results() -> Result<(), TemplateError> {
     assert_eq!(merged.parse_value::<u32>("id"), Some(123));
     assert_eq!(merged.parse_value::<u8>("page"), Some(2));
 
+    // Reconciling a prefix capture with a comma-containing capture preserves both scalar and list getters.
+    let prefix = UriTemplate::new("{x:1}")?.extract("a");
+    let full = UriTemplate::new("{x}")?.extract("a,b");
+    let reconciled = prefix.reconcile(&full)?;
+    assert_eq!(reconciled.string("x", None).as_deref(), Some("a,b"));
+    assert_eq!(reconciled.strings("x", None), ["a", "b"]);
+
     let conflict = UriTemplate::new("/{id}")?.extract("/999");
     assert!(matches!(
         first.reconcile(&conflict),

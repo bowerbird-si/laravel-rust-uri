@@ -429,3 +429,13 @@ async fn rule_fails_closed_when_the_registered_service_factory_fails() {
     })
     .await;
 }
+
+#[test]
+fn service_parse_with_base_rejects_oversized_data_uri_preflight() -> Result<(), ConfigError> {
+    let mut config = UriConfig::default();
+    config.base_uri = Some(BASE.into());
+    let service = UriService::from_config(&config)?;
+    let oversized = format!("data:,{}", "a".repeat(24 * 1024 * 1024 + 1));
+    assert!(matches!(service.parse(&oversized), Err(UriError::Limit)));
+    Ok(())
+}

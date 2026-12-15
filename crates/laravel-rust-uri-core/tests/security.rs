@@ -370,3 +370,30 @@ fn idna_rejects_edge_hyphens_in_unicode_labels() {
         assert!(ascii.errors.contains(&host::IdnaError::Disallowed));
     }
 }
+
+#[test]
+fn data_uri_preflight_blocks_oversized_references_before_resolution() -> Result<(), UriError> {
+    let base = Uri::new("https://example.org/docs/index")?;
+    let oversized = format!("data:,{}", "a".repeat(24 * 1024 * 1024 + 1));
+    assert!(matches!(base.resolve(&oversized), Err(UriError::Limit)));
+    assert!(matches!(
+        uri_string::resolve(&oversized, Some(base.as_str())),
+        Err(UriError::Limit)
+    ));
+    Ok(())
+}
+
+#[test]
+fn query_extraction_bounds_nested_map_node_allocations() {
+    // 600 keys x 30 nested levels (~55 KiB input, well under 1 MiB and 10,000 pairs) exceeds the 16,384 node cap.
+    let suffix = "[a]".repeat(30);
+    let query = (0..600)
+        .map(|i| format!("k{i}{suffix}=1"))
+        .collect::<Vec<_>>()
+        .join("&");
+    assert!(query.len() < 1024 * 1024);
+    assert!(matches!(
+        Converter::default().extract(Some(&query), QueryExtractMode::Unmangled),
+        Err(UriError::Limit)
+    ));
+}

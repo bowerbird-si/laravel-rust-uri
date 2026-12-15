@@ -621,11 +621,7 @@ impl Capture {
             }
             _ => return Err(TypeMismatch),
         };
-        if selected.list.len() > 1 {
-            Ok(Self::new(Variable::List(selected.list.clone())))
-        } else {
-            Ok(selected.clone())
-        }
+        Ok(selected.clone())
     }
 
     fn cost(&self) -> usize {

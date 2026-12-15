@@ -8,6 +8,16 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 const MAX_DATA_BYTES: usize = 16 * 1024 * 1024;
 pub(crate) const MAX_DATA_ENCODED_BYTES: usize = 24 * 1024 * 1024;
 
+pub(crate) fn guard_data_uri_preflight(input: &str) -> Result<(), UriError> {
+    if input
+        .get(..5)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("data:"))
+    {
+        guard_encoded_len(input.len() - 5)?;
+    }
+    Ok(())
+}
+
 fn guard_encoded_len(len: usize) -> Result<(), UriError> {
     if len > MAX_DATA_ENCODED_BYTES {
         return Err(UriError::Limit);
