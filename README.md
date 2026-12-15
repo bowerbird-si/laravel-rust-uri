@@ -1,7 +1,7 @@
 # laravel-rust-uri
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-uri/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-uri/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-uri/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20323%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-uri/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-uri/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-uri?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-uri) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-uri?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-uri) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20323%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Rust port of [`league/uri`](https://github.com/thephpleague/uri): RFC 3986/3987 URI parsing, normalisation, resolution, data/file URIs, and RFC 6570 URI templates.
@@ -9,13 +9,11 @@ Rust port of [`league/uri`](https://github.com/thephpleague/uri): RFC 3986/3987 
 It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
 that PHP itself generates.
 
-**Status:** in development, not released yet.
-
 ## Quick start
 
 ```toml
 [dependencies]
-laravel-rust-uri = { git = "https://github.com/bowerbird-si/laravel-rust-uri" }
+laravel-rust-uri = "0.1"
 ```
 
 ```rust

@@ -12,13 +12,13 @@ Install `laravel-rust-uri`, parse and normalize your first URI, and wire `UriSer
 Add the Laravel adapter to your application:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-uri laravel-rust-uri
+cargo add laravel-rust-uri
 ```
 
 Or add only the framework-free core crate:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-uri laravel-rust-uri-core
+cargo add laravel-rust-uri-core
 ```
 
 ## Minimal example

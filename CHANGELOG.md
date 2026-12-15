@@ -6,9 +6,12 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
-- RFC 3986/3987 URI parsing, normalization, resolution, and origin comparison, plus URNs, IDNA, IPv4 and IPv6, query strings, and data and file URIs.
-- RFC 6570 template expansion and extraction with HTTP URI output, capture reconciliation, and typed parsing. WHATWG URL pattern matching and capture extraction use Rust's linear-time regex engine.
-- Laravel configuration, a URI service provider, and syntax or safe-redirect validation. The core also supplies redirect and SSRF policies.
-- Work limits for query, template, pattern, and data URI processing, and redaction for credentials in debug output.
+- Framework-free core crate (`laravel-rust-uri-core`) implementing RFC 3986/3987 URI parsing, normalization, resolution, relativization, and origin comparison, plus URNs, UTS #46 IDNA, IPv4 and IPv6 converters, query strings, and `data:` and `file:` URIs.
+- RFC 6570 URI template expansion and extraction (Levels 1 to 4) with `Http` URI output, capture reconciliation, and `FromStr` scalar parsing, plus WHATWG URL pattern matching and capture extraction backed by Rust's linear-time regex engine.
+- Laravel 0.3 adapter crate (`laravel-rust-uri`) providing `UriConfig`, `UriService`, `UriServiceProvider`, `UriRule` (syntax and safe-redirect validation), and a runnable quickstart example.
+- Security helpers (`RedirectPolicy`, `SsrfPolicy`, `canonical_ip`), work and size limits for query, template, pattern, and `data:` URI processing, and credential redaction in `Debug` output.
+- PHP 8.5 conformance oracle with 323 parity fixtures (including RFC 3986 §5.4 and RFC 6570 examples), 70-ability parity matrix (`full` parity across `league/uri` 7.10.1 and `league/uri-interfaces` 7.10.1), four `cargo-fuzz` targets with committed seed corpora, threat model, and user documentation.

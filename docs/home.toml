@@ -1,6 +1,6 @@
 tagline = "Rust port of league/uri: RFC 3986/3987 URIs, RFC 6570 templates, and URL patterns for Laravel for Rust."
 lead = "Parse, normalize, resolve, and relativize URIs, convert hosts and data and file URIs, expand RFC 6570 templates, and match WHATWG URL patterns. URI, template, and pattern behavior is checked against 323 PHP fixtures. RedirectPolicy and SsrfPolicy are Rust additions verified by security and adapter tests. Use the framework-free core or the Laravel validation rule and service provider."
-install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-uri laravel-rust-uri"
+install = "cargo add laravel-rust-uri"
 
 [[feature]]
 title = "RFC 3986/3987 parsing and resolution"
