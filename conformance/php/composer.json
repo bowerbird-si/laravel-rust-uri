@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-uri-conformance",
+    "description": "The PHP oracle for laravel-rust-uri's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "league/uri": "7.10.1"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

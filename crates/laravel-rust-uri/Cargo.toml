@@ -1,0 +1,20 @@
+[package]
+name = "laravel-rust-uri"
+description = "Rust port of league/uri: RFC 3986/3987 URI parsing, normalisation, resolution, data/file URIs, and RFC 6570 URI templates. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-uri"
+readme = "README.md"
+keywords = ["laravel", "uri", "league"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
