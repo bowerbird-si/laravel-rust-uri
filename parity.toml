@@ -63,9 +63,11 @@ tests = [
 [[ability]]
 id = "uri_string.parse_authority"
 upstream = "UriString::parseAuthority($authority)"
-status = "covered"
+status = "diverged"
+reason = "Nonempty ports must contain ASCII digits only; signed or non-digit forms return UriError::Port."
 core = true
 tests = [
+  "crates/laravel-rust-uri-core/tests/security.rs::errors_redact_io_details_and_strict_authority_rejects_ambiguous_syntax",
   "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
   "conformance/fixtures/uri_string.json#uristring-parse-authority-userinfo-port",
   "conformance/fixtures/uri_string.json#uristring-parse-authority-double-at-rejected",
@@ -92,6 +94,7 @@ upstream = "UriString::normalize(), UriString::parseNormalized()"
 status = "covered"
 core = true
 tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::normalized_components_and_optional_parsers",
   "crates/laravel-rust-uri-core/tests/conformance.rs::uri_string_operations",
   "conformance/fixtures/uri_string.json#uristring-normalize-case-and-dots",
   "conformance/fixtures/uri_string.json#uristring-normalize-idn-host",
@@ -365,9 +368,10 @@ tests = [
 id = "idna.to_ascii"
 upstream = "Idna\\Converter::toAscii(), toAsciiOrFail(), Option, Result, Error"
 status = "diverged"
+reason = "Rust keeps an ASCII registered-name fast path, including ASCII edge hyphens. Unicode labels use UTS #46 with STD3, Bidi, ContextJ and first/last hyphen checks. Idna2008 and Std3 are non-transitional. Transitional pre-maps sharp s, final sigma and joiners. Rust has no combinable ICU flags and reports IdnaError::Disallowed for validation failures, with separate DNS length and empty-label diagnostics."
 core = true
-reason = "Rust UTS #46 validation reports a general disallowed-input diagnostic where PHP exposes individual ICU validation flags."
 tests = [
+  "crates/laravel-rust-uri-core/tests/security.rs::idna_rejects_edge_hyphens_in_unicode_labels",
   "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
   "conformance/fixtures/host_and_ip.json#idna-to-ascii-german-sharp-s-default",
   "conformance/fixtures/host_and_ip.json#idna-to-ascii-german-sharp-s-transitional",
@@ -378,8 +382,8 @@ tests = [
 id = "idna.to_unicode"
 upstream = "Idna\\Converter::toUnicode(), toUnicodeOrFail(), isIdn()"
 status = "diverged"
+reason = "Rust folds the input and returns labels without an xn-- marker directly. Punycode decoding uses non-transitional UTS #46 with STD3, Bidi and ContextJ validation and permits hyphens. It has no caller-selectable ICU flags and reports IdnaError::Disallowed and EmptyLabel instead of the ICU bitmask."
 core = true
-reason = "Rust UTS #46 validation reports a general disallowed-input diagnostic where PHP exposes individual ICU validation flags."
 tests = [
   "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
   "conformance/fixtures/host_and_ip.json#idna-to-unicode-punycode",
@@ -389,9 +393,11 @@ tests = [
 [[ability]]
 id = "ipv4.convert"
 upstream = "IPv4\\Converter::isIpv4(), toDecimal(), toOctal(), toHexadecimal()"
-status = "covered"
+status = "diverged"
+reason = "ipv4_hexadecimal formats a zero-padded 8-digit hexadecimal integer (0x%08x) so hex output round-trips via ipv4_decimal, and ipv4_decimal enforces WHATWG remaining-byte bounds on the final part without carry."
 core = true
 tests = [
+  "crates/laravel-rust-uri-core/tests/security.rs::ipv4_final_part_width_and_ipv6_origin_isolation",
   "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
   "conformance/fixtures/host_and_ip.json#ipv4-canonical",
   "conformance/fixtures/host_and_ip.json#ipv4-loopback-canonical",
@@ -426,13 +432,15 @@ tests = [
 [[ability]]
 id = "ipv6.convert"
 upstream = "IPv6\\Converter::isIpv6(), compress(), compressIp(), expand(), expandIp(), normalize()"
-status = "covered"
+status = "diverged"
+reason = "Scoped hosts require a %25 delimiter and a nonempty printable ASCII scope without authority delimiters, and are limited to the fe80 first segment. Invalid hosts fail with UriError::Host in HostRecord. Direct string converters preserve invalid input."
 core = true
 
 # ---------------------------------------------------------------------------
 # QueryString & KeyValuePair\Converter (league/uri-interfaces)
 # ---------------------------------------------------------------------------
 tests = [
+  "crates/laravel-rust-uri-core/tests/security.rs::errors_redact_io_details_and_strict_authority_rejects_ambiguous_syntax",
   "crates/laravel-rust-uri-core/tests/conformance.rs::host_and_ip_conversions",
   "conformance/fixtures/host_and_ip.json#ipv6-compress-and-expand",
   "conformance/fixtures/host_and_ip.json#ipv6-loopback-zone-rejected",
@@ -445,9 +453,11 @@ tests = [
 [[ability]]
 id = "query_string.parse"
 upstream = "QueryString::parse(), parseFromValue(), KeyValuePair\\Converter::toPairs()"
-status = "covered"
+status = "diverged"
+reason = "Decoded pair parsing caps input at 1 MiB and 10,000 pairs, including empty pairs, returning UriError::Limit."
 core = true
 tests = [
+  "crates/laravel-rust-uri-core/tests/security.rs::query_pair_count_is_bounded_even_for_empty_pairs",
   "crates/laravel-rust-uri-core/tests/conformance.rs::query_string_operations",
   "conformance/fixtures/query_string.json#qs-parse-rfc3986-basic",
   "conformance/fixtures/query_string.json#qs-parse-rfc1738-plus",
@@ -460,7 +470,8 @@ tests = [
 [[ability]]
 id = "query_string.build"
 upstream = "QueryString::build(), buildFromPairs(), KeyValuePair\\Converter::toValue(), StringCoercionMode"
-status = "covered"
+status = "diverged"
+reason = "Query building caps input pair size and output at 1 MiB and accepts at most 10,000 pairs, returning UriError::Limit."
 core = true
 tests = [
   "crates/laravel-rust-uri-core/tests/conformance.rs::query_string_operations",
@@ -475,8 +486,10 @@ tests = [
 id = "query_string.extract"
 upstream = "QueryString::extract(), extractFromValue(), convert(), QueryExtractMode"
 status = "diverged"
-reason = "Query extraction caps input size and bracket depth to bound work on untrusted strings."
+reason = "Extraction streams at most 10,000 pairs and applies a 1 MiB input and decoded-work budget and a 32-level bracket nesting cap. Excess returns UriError::Limit. Native extraction retains percent-decoded NUL bytes in keys."
 tests = [
+  "crates/laravel-rust-uri-core/tests/security.rs::query_pair_count_is_bounded_even_for_empty_pairs",
+  "crates/laravel-rust-uri-core/tests/conformance.rs::native_query_extraction_retains_nul_in_keys",
   "crates/laravel-rust-uri-core/tests/conformance.rs::query_string_operations",
   "conformance/fixtures/query_string.json#qs-extract-unmangled",
   "conformance/fixtures/query_string.json#qs-extract-native-mangled",
@@ -488,7 +501,7 @@ tests = [
 id = "query_string.compose"
 upstream = "QueryString::compose(), composeFromValue(), QueryComposeMode"
 status = "diverged"
-reason = "Structured query composition caps nesting depth and output size to bound traversal and allocation."
+reason = "Composition caps nesting at 32 levels, intermediate work and output at 1 MiB and output at 10,000 pairs, returning UriError::Limit."
 tests = [
   "crates/laravel-rust-uri-core/tests/conformance.rs::query_string_operations",
   "conformance/fixtures/query_string.json#qs-compose-native",
@@ -506,6 +519,7 @@ upstream = "Uri::new(), tryNew(), parse($uri, $baseUri)"
 status = "covered"
 core = true
 tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::normalized_components_and_optional_parsers",
   "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
   "conformance/fixtures/uri.json#uri-new-http-full",
   "conformance/fixtures/uri.json#uri-new-http-non-default-port",
@@ -631,6 +645,7 @@ upstream = "Uri::withScheme/UserInfo/Username/Password/Host/Port/Path/Query/Frag
 status = "covered"
 core = true
 tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_and_http_component_modifiers",
   "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
   "conformance/fixtures/uri.json#uri-modify-chain",
   "conformance/fixtures/uri.json#uri-modify-username-and-password",
@@ -751,9 +766,12 @@ tests = [
 [[ability]]
 id = "uri.origin"
 upstream = "Uri::getOrigin(), isSameOrigin($uri), isCrossOrigin($uri)"
-status = "covered"
+status = "diverged"
+reason = "Mapped and 6to4 IPv6 hosts retain compressed IPv6 instead of collapsing to IPv4 origins. A raw candidate containing a backslash is cross-origin."
 core = true
 tests = [
+  "crates/laravel-rust-uri-core/tests/security.rs::raw_backslashes_are_cross_origin",
+  "crates/laravel-rust-uri-core/tests/security.rs::ipv4_final_part_width_and_ipv6_origin_isolation",
   "crates/laravel-rust-uri-core/tests/conformance.rs::uri_operations",
   "conformance/fixtures/uri.json#uri-origin-ipv4-hex-same-as-canonical",
   "conformance/fixtures/uri.json#uri-origin-ipv4-octal-same-as-canonical",
@@ -781,9 +799,10 @@ tests = [
 id = "uri.data"
 upstream = "Uri::fromData(), RFC 2397 data: validation, fromFileContents(), toFileContents()"
 status = "diverged"
+reason = "File conversion uses typed Read and Write streams and built-in text/binary MIME detection or a caller-supplied media type. Decoded payloads are capped at 16 MiB and encoded data paths at 24 MiB. Exceeding either cap returns UriError::Limit."
 core = true
-reason = "Local typed streams use a caller-supplied media type or bounded built-in detection in place of PHP stream wrappers and fileinfo."
 tests = [
+  "crates/laravel-rust-uri-core/tests/security.rs::data_uri_encoded_and_decoded_payload_limits",
   "crates/laravel-rust-uri-core/tests/conformance.rs::data_and_file_uris",
   "conformance/fixtures/data_and_file.json#data-from-data-default-mime",
   "conformance/fixtures/data_and_file.json#data-from-data-custom-mime-params",
@@ -843,6 +862,7 @@ upstream = "Http::new(), tryNew(), parse(), fromComponents(), fromServer(), from
 status = "covered"
 core = true
 tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::normalized_components_and_optional_parsers",
   "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
   "conformance/fixtures/http_builder_base.json#http-new-full",
   "conformance/fixtures/http_builder_base.json#http-new-empty-defaults",
@@ -883,6 +903,7 @@ core = true
 # Builder (league/uri)
 # ---------------------------------------------------------------------------
 tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::uri_and_http_component_modifiers",
   "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
   "conformance/fixtures/http_builder_base.json#http-modify-withers",
 ]
@@ -910,6 +931,8 @@ status = "covered"
 # BaseUri, UriInfo, UriResolver (league/uri)
 # ---------------------------------------------------------------------------
 tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::builder_validate_accepts_valid_and_rejects_invalid",
+  "crates/laravel-rust-uri-core/tests/conformance.rs::builder_guard_returns_the_validation_result",
   "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
   "conformance/fixtures/http_builder_base.json#builder-full-uri",
   "conformance/fixtures/http_builder_base.json#builder-authority-and-base",
@@ -934,12 +957,11 @@ tests = [
 [[ability]]
 id = "base_uri.info"
 upstream = "BaseUri / UriInfo origin, isCrossOrigin, isSameDocument (sorted query), hasIdn, hasIPv4, file helpers"
-status = "covered"
-
-# ---------------------------------------------------------------------------
-# UriScheme & SchemeType (league/uri)
-# ---------------------------------------------------------------------------
+status = "diverged"
+reason = "Mapped and 6to4 IPv6 hosts retain compressed IPv6 instead of collapsing to IPv4 origins. A raw candidate containing a backslash is cross-origin."
 tests = [
+  "crates/laravel-rust-uri-core/tests/security.rs::raw_backslashes_are_cross_origin",
+  "crates/laravel-rust-uri-core/tests/security.rs::ipv4_final_part_width_and_ipv6_origin_isolation",
   "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
   "conformance/fixtures/http_builder_base.json#baseuri-resolve-and-relativize",
   "conformance/fixtures/http_builder_base.json#baseuri-same-document-query-order",
@@ -947,15 +969,15 @@ tests = [
   "conformance/fixtures/http_builder_base.json#baseuri-ipv4-hex-has-ipv4",
 ]
 
+# ---------------------------------------------------------------------------
+# UriScheme & SchemeType (league/uri)
+# ---------------------------------------------------------------------------
+
 [[ability]]
 id = "scheme.registry"
 upstream = "UriScheme::port(), type(), isWhatWgSpecial(), fromPort(), SchemeType"
 status = "covered"
 core = true
-
-# ---------------------------------------------------------------------------
-# UriTemplate (RFC 6570) (league/uri)
-# ---------------------------------------------------------------------------
 tests = [
   "crates/laravel-rust-uri-core/tests/conformance.rs::http_builder_base_and_scheme",
   "conformance/fixtures/http_builder_base.json#scheme-http",
@@ -973,8 +995,8 @@ tests = [
 id = "template.expand"
 upstream = "UriTemplate::expand(), expandOrFail() (RFC 6570 Levels 1-4)"
 status = "diverged"
+reason = "Templates are limited to 8,192 bytes, 64 parts and 128 variable references. Expansion and base URI sizes are bounded at 65,536 bytes, with a work budget for encoded values. Exceeding a limit returns TemplateError::Limit."
 core = true
-reason = "Template expansion caps template and expansion sizes to bound allocation for untrusted templates and values."
 tests = [
   "crates/laravel-rust-uri-core/tests/conformance.rs::uri_template_operations",
   "conformance/fixtures/uri_template.json#rfc6570-3.2.2-simple-var",
@@ -1033,8 +1055,8 @@ tests = [
 id = "template.extract"
 upstream = "UriTemplate::extract(), extractOrFail(), match(), ExtractionResult, ExtractionErrorReason"
 status = "diverged"
+reason = "Input is capped at 65,536 bytes and matching at 4 MiB of charged work. A limit records ExtractionErrorReason::Limit. Strict extraction returns TemplateError::Extraction(ExtractionErrorReason::Limit)."
 core = true
-reason = "Template extraction caps input size, expression count, and candidate search work."
 tests = [
   "crates/laravel-rust-uri-core/tests/conformance.rs::uri_template_operations",
   "conformance/fixtures/uri_template.json#template-extract-path-and-query",
@@ -1047,12 +1069,14 @@ tests = [
 [[ability]]
 id = "template.extract_typed"
 upstream = "ExtractionResult typed getters (string, strings, integer, integers, float, floats, boolean, booleans, host, hosts)"
-status = "covered"
+status = "diverged"
+reason = "Generic FromStr parsing returns None for missing, non-scalar or invalid input. PHP BackedEnum and DateTimeImmutable conversions and their dedicated list variants are runtime-specific."
 
 # ---------------------------------------------------------------------------
 # Urn (RFC 8141 / RFC 2141) (league/uri)
 # ---------------------------------------------------------------------------
 tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::http_template_expansion_and_typed_extraction",
   "crates/laravel-rust-uri-core/tests/conformance.rs::uri_template_operations",
   "conformance/fixtures/uri_template.json#template-extract-typed-getters",
   "crates/laravel-rust-uri-core/tests/conformance.rs::template_defaults_and_capture_shapes",
@@ -1106,9 +1130,10 @@ tests = [
 id = "url_pattern.parse_and_builder"
 upstream = "UrlPattern::from(), parse(), UrlPatternBuilder, PatternType"
 status = "diverged"
+reason = "Rust uses linear-time regex syntax, rejecting lookaround and backreferences with PatternError::Regex and bounding regex compilation. Pattern and base sizes are capped at 8,192 bytes and captures at 64. Excess returns PatternError::Limit."
 core = true
-reason = "Custom expressions use the bounded Rust regex engine, which rejects PCRE-only constructs such as lookaround and backreferences."
 tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::normalized_components_and_optional_parsers",
   "crates/laravel-rust-uri-core/tests/conformance.rs::url_pattern_operations",
   "conformance/fixtures/url_pattern.json#urlpattern-named-path-segments",
   "conformance/fixtures/url_pattern.json#urlpattern-wildcard-host-and-path",
@@ -1125,7 +1150,8 @@ tests = [
 [[ability]]
 id = "url_pattern.match_and_extract"
 upstream = "UrlPattern::match(), extract(), hasVariable(), MatchMode"
-status = "covered"
+status = "diverged"
+reason = "Matching uses linear-time Rust regex syntax without lookaround or backreferences. Extraction returns PatternError::Limit above 65,536 input bytes. The boolean matches helper returns false."
 core = true
 tests = [
   "crates/laravel-rust-uri-core/tests/conformance.rs::url_pattern_operations",
@@ -1141,9 +1167,51 @@ tests = [
 [[ability]]
 id = "url_pattern.result_typed"
 upstream = "UrlPattern\\Result, ComponentResult typed getters (string, integer, float, boolean)"
-status = "covered"
+status = "diverged"
+reason = "Generic FromStr parsing returns None for missing or invalid values in place of PHP BackedEnum and DateTimeImmutable conversions."
 tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::reset_pattern_builder_and_parse_capture",
   "crates/laravel-rust-uri-core/tests/conformance.rs::url_pattern_operations",
   "conformance/fixtures/url_pattern.json#urlpattern-typed-getters",
   "crates/laravel-rust-uri-core/tests/conformance.rs::url_pattern_typed_values",
 ]
+
+[[ability]]
+id = "template.reconcile"
+upstream = "ExtractionResult::reconcile()"
+status = "covered"
+tests = ["crates/laravel-rust-uri-core/tests/conformance.rs::reconciles_template_results"]
+
+[[ability]]
+id = "template.expand_psr7"
+upstream = "UriTemplate::expandToPsr7Uri(), expandToPsr7UriOrFail()"
+status = "covered"
+tests = ["crates/laravel-rust-uri-core/tests/conformance.rs::http_template_expansion_and_typed_extraction"]
+
+[[ability]]
+id = "template.expand_php_uri_ext"
+upstream = "UriTemplate::expandToUri(), expandToUrl()"
+status = "diverged"
+reason = "The PHP 8.5 ext-uri native Uri\\Rfc3986\\Uri and Uri\\WhatWg\\Url wrappers are runtime-specific. Rust returns Uri from expand and Http from expand_to_http."
+
+[[ability]]
+id = "query_string.raw_pairs"
+upstream = "KeyValuePair\\Converter::toPairs(), toValue(), withEncodingMap()"
+status = "covered"
+tests = [
+  "crates/laravel-rust-uri-core/tests/conformance.rs::raw_query_pairs_preserve_escapes_and_use_ordered_encoding_maps",
+  "crates/laravel-rust-uri-core/tests/security.rs::query_pair_count_is_bounded_even_for_empty_pairs",
+]
+
+[[ability]]
+id = "url_pattern.builder_reset"
+upstream = "UrlPatternBuilder::reset()"
+status = "covered"
+tests = ["crates/laravel-rust-uri-core/tests/conformance.rs::reset_pattern_builder_and_parse_capture"]
+
+[[ability]]
+id = "ipv6.build"
+upstream = "IPv6\\Converter::build()"
+status = "diverged"
+reason = "Takes an optional typed Ipv6Addr and a decoded zone, formats the address, adds the %25 wire delimiter and validates the host. A malformed scope or a scope on a non-link-local host returns UriError::Host."
+tests = ["crates/laravel-rust-uri-core/tests/conformance.rs::builds_ipv6_authority_hosts"]

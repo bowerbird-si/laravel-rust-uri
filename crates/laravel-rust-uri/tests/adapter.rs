@@ -93,7 +93,10 @@ fn config_rejects_bad_base_hosts_and_userinfo() {
         assert_eq!(config.validate(), Err(ConfigError::BaseUriUserInfo));
     }
     config.base_uri = Some("https://account:sample-password@[broken".into());
-    assert!(!format!("{config:?}").contains("sample-password"));
+    config.allowed_redirect_hosts = "account:allowlist-password@example.test".into();
+    let debug = format!("{config:?}");
+    assert!(!debug.contains("sample-password"));
+    assert!(!debug.contains("allowlist-password"));
     let Err(error) = UriService::from_config(&config) else {
         panic!("service unexpectedly accepted a malformed base");
     };
@@ -385,6 +388,44 @@ async fn rule_uses_the_default_policy_in_an_app_without_the_provider() {
             messages(rules.validate(&input(json!("https://example.test"))).await),
             [DEFAULT_VALIDATION_MESSAGE.replace(":attribute", "destination")]
         );
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn rule_rejects_redirects_over_the_input_limit() {
+    let rules = rules(UriRule::new().safe_redirect());
+    let local = format!("/{}", "x".repeat(16_383));
+    assert!(rules.validate(&input(json!(local))).await.is_ok());
+    for target in [format!("{local}x"), format!("data:,{}", "x".repeat(16_384))] {
+        assert_eq!(
+            messages(rules.validate(&input(json!(target))).await),
+            [DEFAULT_VALIDATION_MESSAGE.replace(":attribute", "destination")]
+        );
+    }
+}
+
+#[tokio::test]
+async fn rule_fails_closed_when_the_registered_service_factory_fails() {
+    struct FailingProvider;
+
+    impl laravel::foundation::ServiceProvider for FailingProvider {
+        fn register(&self, app: &mut laravel::container::Registrar) {
+            app.singleton(|_| async {
+                Err::<UriService, _>(laravel::abort_with(500, "URI service factory failed"))
+            });
+        }
+    }
+
+    let app = Application::configure()
+        .replace_env(Env::default())
+        .with_providers(|providers| {
+            providers.add(FailingProvider);
+        })
+        .create();
+    app.scope(async || {
+        let rules = rules(UriRule::new().safe_redirect());
+        assert!(rules.validate(&input(json!("/next"))).await.is_err());
     })
     .await;
 }

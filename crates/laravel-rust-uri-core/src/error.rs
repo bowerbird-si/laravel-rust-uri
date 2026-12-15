@@ -3,7 +3,7 @@
 /// URI syntax or processing failure. PHP: `League\Uri\Exceptions\UriException`.
 ///
 /// Messages use fixed text so invalid inputs cannot leak credentials.
-#[derive(Debug, thiserror::Error)]
+#[derive(thiserror::Error)]
 #[non_exhaustive]
 pub enum UriError {
     /// Invalid syntax. PHP: `League\Uri\Exceptions\SyntaxError`.
@@ -36,4 +36,21 @@ pub enum UriError {
     /// Template processing failed. PHP: `League\Uri\UriTemplate`.
     #[error(transparent)]
     Template(#[from] crate::TemplateError),
+}
+
+impl std::fmt::Debug for UriError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Syntax => formatter.write_str("Syntax"),
+            Self::Path => formatter.write_str("Path"),
+            Self::Host => formatter.write_str("Host"),
+            Self::Port => formatter.write_str("Port"),
+            Self::Scheme => formatter.write_str("Scheme"),
+            Self::Base => formatter.write_str("Base"),
+            Self::Value => formatter.write_str("Value"),
+            Self::Limit => formatter.write_str("Limit"),
+            Self::Io(error) => formatter.debug_tuple("Io").field(&error.kind()).finish(),
+            Self::Template(error) => formatter.debug_tuple("Template").field(error).finish(),
+        }
+    }
 }

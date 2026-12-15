@@ -309,7 +309,8 @@ impl BaseUri {
         Ok(Self(self.0.relativize(target.as_str())?))
     }
 
-    /// Checks for distinct or opaque origins. PHP: `BaseUri::isCrossOrigin`.
+    /// Checks for distinct or opaque origins, including raw candidates with backslashes.
+    /// PHP: `BaseUri::isCrossOrigin`.
     pub fn is_cross_origin(&self, other: &str) -> bool {
         self.0.is_cross_origin(other)
     }

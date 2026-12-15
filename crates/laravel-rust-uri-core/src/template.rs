@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
-    HostRecord, Uri,
+    HostRecord, Http, Uri,
     encoder::{self, RESERVED, hex_at, unreserved},
     uri_string,
 };
@@ -91,6 +91,8 @@ pub enum ExtractionErrorReason {
     TypeMismatch,
     /// Repeated captures conflict. PHP: `ExtractionErrorReason::ReconciliationFailed`.
     ReconciliationFailed,
+    /// An exploded collection consumed a separately declared variable. PHP: `ExtractionErrorReason::VariableMismatch`.
+    VariableMismatch,
     /// Strict extraction requires all variables. PHP: `ExtractionErrorReason::MissingVariables`.
     MissingVariables,
     /// Extraction exceeded the work limit.
@@ -291,15 +293,53 @@ impl UriTemplate {
 
     /// Expands the template, skipping missing variables. PHP: `UriTemplate::expand`.
     pub fn expand(&self, variables: &Variables, base: Option<&str>) -> Result<Uri, TemplateError> {
-        self.expand_uri(variables, base, false)
+        Uri::new(&self.expand_string(variables, base, false)?).map_err(|_| TemplateError::InvalidUri)
     }
 
     /// Expands the template and requires all declared variables. PHP: `UriTemplate::expandOrFail`.
     pub fn expand_or_fail(&self, variables: &Variables, base: Option<&str>) -> Result<Uri, TemplateError> {
-        self.expand_uri(variables, base, true)
+        Uri::new(&self.expand_string(variables, base, true)?).map_err(|_| TemplateError::InvalidUri)
     }
 
-    fn expand_uri(&self, vars: &Variables, base: Option<&str>, strict: bool) -> Result<Uri, TemplateError> {
+    /// Expands to an HTTP URI, skipping missing variables. PHP: `UriTemplate::expandToPsr7Uri`.
+    ///
+    /// ```
+    /// use laravel_rust_uri_core::{UriTemplate, Variables};
+    /// let uri = UriTemplate::new("guide{?draft}")?
+    ///     .expand_to_http(&Variables::new(), Some("https://example.test/docs/"))?;
+    /// assert_eq!(uri.to_string(), "https://example.test/docs/guide");
+    /// # Ok::<_, laravel_rust_uri_core::TemplateError>(())
+    /// ```
+    pub fn expand_to_http(
+        &self,
+        variables: &Variables,
+        base_uri: Option<&str>,
+    ) -> Result<Http, TemplateError> {
+        Http::new(&self.expand_string(variables, base_uri, false)?).map_err(|_| TemplateError::InvalidUri)
+    }
+
+    /// Expands to an HTTP URI and requires all variables. PHP: `UriTemplate::expandToPsr7UriOrFail`.
+    ///
+    /// ```
+    /// use laravel_rust_uri_core::{TemplateError, UriTemplate, Variables};
+    /// let result = UriTemplate::new("/items/{id}")?.expand_to_http_or_fail(&Variables::new(), None);
+    /// assert!(matches!(result, Err(TemplateError::MissingVariables)));
+    /// # Ok::<_, TemplateError>(())
+    /// ```
+    pub fn expand_to_http_or_fail(
+        &self,
+        variables: &Variables,
+        base_uri: Option<&str>,
+    ) -> Result<Http, TemplateError> {
+        Http::new(&self.expand_string(variables, base_uri, true)?).map_err(|_| TemplateError::InvalidUri)
+    }
+
+    fn expand_string(
+        &self,
+        vars: &Variables,
+        base: Option<&str>,
+        strict: bool,
+    ) -> Result<String, TemplateError> {
         let mut output = String::new();
         for part in &self.parts {
             match part {
@@ -343,7 +383,7 @@ impl UriTemplate {
         if output.len() > MAX_OUTPUT {
             return Err(TemplateError::Limit);
         }
-        Uri::new(&output).map_err(|_| TemplateError::InvalidUri)
+        Ok(output)
     }
 
     /// Extracts variables using a bounded search. PHP: `UriTemplate::extract`.
@@ -548,6 +588,43 @@ impl Capture {
             value,
             prefix: None,
             list: Vec::new(),
+        }
+    }
+
+    fn reconcile(&self, other: &Self) -> Result<Self, ExtractionErrorReason> {
+        use ExtractionErrorReason::{ListMismatch, StringMismatch, TypeMismatch};
+
+        let selected = match (&self.value, &other.value) {
+            (Variable::List(a), _) if *a == other.list => self,
+            (_, Variable::List(b)) if *b == self.list => other,
+            (Variable::String(a), Variable::String(b)) => {
+                match self
+                    .prefix
+                    .unwrap_or(usize::MAX)
+                    .cmp(&other.prefix.unwrap_or(usize::MAX))
+                {
+                    std::cmp::Ordering::Greater if a.starts_with(b) => self,
+                    std::cmp::Ordering::Less if b.starts_with(a) => other,
+                    std::cmp::Ordering::Equal if a == b => {
+                        if self.list.is_empty() {
+                            other
+                        } else {
+                            self
+                        }
+                    }
+                    _ => return Err(StringMismatch),
+                }
+            }
+            (a, b) if a == b => self,
+            (Variable::List(_) | Variable::Map(_), Variable::List(_) | Variable::Map(_)) => {
+                return Err(ListMismatch);
+            }
+            _ => return Err(TypeMismatch),
+        };
+        if selected.list.len() > 1 {
+            Ok(Self::new(Variable::List(selected.list.clone())))
+        } else {
+            Ok(selected.clone())
         }
     }
 
@@ -958,6 +1035,82 @@ impl ExtractionResult {
     /// Reports whether a value was captured. PHP: `ExtractionResult::hasValue`.
     pub fn has_value(&self) -> bool {
         !self.captures.is_empty()
+    }
+
+    /// Combines compatible captures from two results. PHP: `ExtractionResult::reconcile`.
+    ///
+    /// ```
+    /// use laravel_rust_uri_core::UriTemplate;
+    /// let prefix = UriTemplate::new("{id:2}")?.extract("ab");
+    /// let full = UriTemplate::new("{id}")?.extract("abcd");
+    /// assert_eq!(prefix.reconcile(&full)?.string("id", None).as_deref(), Some("abcd"));
+    /// # Ok::<_, laravel_rust_uri_core::TemplateError>(())
+    /// ```
+    pub fn reconcile(&self, other: &Self) -> Result<Self, TemplateError> {
+        let mut captures = self.captures.clone();
+        let mut names: Vec<_> = self
+            .names
+            .iter()
+            .filter(|name| captures.contains_key(*name))
+            .cloned()
+            .collect();
+        for name in &other.names {
+            let Some(value) = other.captures.get(name) else {
+                continue;
+            };
+            if let Some(existing) = captures.get_mut(name) {
+                *existing = existing.reconcile(value).map_err(TemplateError::Extraction)?;
+            } else {
+                names.push(name.clone());
+                captures.insert(name.clone(), value.clone());
+            }
+        }
+        let missing: BTreeSet<_> = self
+            .missing
+            .iter()
+            .chain(&other.missing)
+            .map(String::as_str)
+            .collect();
+        for capture in captures.values() {
+            let consumed = match &capture.value {
+                Variable::Map(pairs) => pairs.iter().any(|(key, _)| missing.contains(key.as_str())),
+                Variable::List(values) => missing.iter().any(|name| {
+                    name.parse::<usize>()
+                        .is_ok_and(|index| index < values.len() && index.to_string() == *name)
+                }),
+                _ => false,
+            };
+            if consumed {
+                return Err(TemplateError::Extraction(ExtractionErrorReason::VariableMismatch));
+            }
+        }
+        let missing = names
+            .iter()
+            .filter(|name| {
+                captures
+                    .get(*name)
+                    .is_some_and(|capture| capture.value == Variable::Undefined)
+            })
+            .cloned()
+            .collect();
+        Ok(Self {
+            captures,
+            names,
+            missing,
+            reasons: Vec::new(),
+        })
+    }
+
+    /// Parses a scalar into a Rust type. PHP: `ExtractionResult::enum` and `date`.
+    ///
+    /// ```
+    /// use laravel_rust_uri_core::UriTemplate;
+    /// let result = UriTemplate::new("{id}")?.extract("42");
+    /// assert_eq!(result.parse_value::<u32>("id"), Some(42));
+    /// # Ok::<_, laravel_rust_uri_core::TemplateError>(())
+    /// ```
+    pub fn parse_value<T: std::str::FromStr>(&self, name: &str) -> Option<T> {
+        self.scalar(name)?.parse().ok()
     }
 
     fn scalar(&self, name: &str) -> Option<&str> {

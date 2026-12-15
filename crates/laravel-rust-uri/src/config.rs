@@ -99,7 +99,10 @@ impl fmt::Debug for UriConfig {
         formatter
             .debug_struct("UriConfig")
             .field("base_uri", &self.base_uri.as_ref().map(|_| "[redacted]"))
-            .field("allowed_redirect_hosts", &self.allowed_redirect_hosts)
+            .field(
+                "allowed_redirect_hosts",
+                &(!self.allowed_redirect_hosts.is_empty()).then_some("[redacted]"),
+            )
             .field("allow_http_redirects", &self.allow_http_redirects)
             .field("allow_relative_redirects", &self.allow_relative_redirects)
             .field("validation_message", &self.validation_message)

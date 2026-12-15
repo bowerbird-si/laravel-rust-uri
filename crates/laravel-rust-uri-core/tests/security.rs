@@ -3,8 +3,8 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use laravel_rust_uri_core::{
-    BaseUri, Builder, HostRecord, Http, MatchMode, PatternError, TemplateError, Uri, UriError, UriTemplate,
-    UrlPattern, Variables, host,
+    BaseUri, Builder, ExtractionErrorReason, HostRecord, Http, MatchMode, PatternError, TemplateError, Uri,
+    UriError, UriTemplate, UrlPattern, Variables, host,
     query_string::{Converter, QueryExtractMode},
     security::{RedirectPolicy, SsrfPolicy, TargetError, canonical_ip},
     uri_string,
@@ -178,7 +178,10 @@ fn template_pattern_and_query_work_is_bounded() -> Result<(), TemplateError> {
         template.expand(&variables, None),
         Err(TemplateError::Limit)
     ));
-    assert!(template.extract_or_fail(&"a".repeat(65537)).is_err());
+    assert!(matches!(
+        template.extract_or_fail(&"a".repeat(65537)),
+        Err(TemplateError::Extraction(ExtractionErrorReason::Limit))
+    ));
 
     let invalid_pattern = format!("https://example.org/{}", ":a".repeat(8193));
     assert!(matches!(
@@ -211,6 +214,15 @@ fn ipv4_final_part_width_and_ipv6_origin_isolation() -> Result<(), UriError> {
         assert_eq!(host::ipv4_decimal(invalid), None, "{invalid}");
     }
 
+    // Zero-padded 8-digit hexadecimal output round-trips through ipv4_decimal.
+    assert_eq!(host::ipv4_hexadecimal("127.0.0.1").as_deref(), Some("0x7f000001"));
+    assert_eq!(host::ipv4_decimal("0x7f000001"), Some(Ipv4Addr::LOCALHOST));
+    assert_eq!(host::ipv4_hexadecimal("192.0.2.1").as_deref(), Some("0xc0000201"));
+    assert_eq!(
+        host::ipv4_decimal("0xc0000201"),
+        Some(Ipv4Addr::new(192, 0, 2, 1))
+    );
+
     // Link-local zone check must reject IPv4-mapped 169.254.x.x.
     assert!(HostRecord::from(Some("[::ffff:169.254.169.254%25eth0]")).is_err());
 
@@ -226,4 +238,135 @@ fn ipv4_final_part_width_and_ipv6_origin_isolation() -> Result<(), UriError> {
     let base_mapped = BaseUri::from("http://[2002:7f00:0001::]/a")?;
     assert_eq!(base_mapped.as_str(), "http://[2002:7f00:1::]/a");
     Ok(())
+}
+
+#[test]
+fn query_pair_count_is_bounded_even_for_empty_pairs() {
+    let converter = Converter::default();
+    let separators = "&".repeat(20_000);
+    assert!(matches!(converter.parse(Some(&separators)), Err(UriError::Limit)));
+    assert!(matches!(
+        converter.to_pairs(Some(&separators)),
+        Err(UriError::Limit)
+    ));
+    assert!(matches!(
+        converter.extract(Some(&separators), QueryExtractMode::Lossless),
+        Err(UriError::Limit)
+    ));
+    assert_eq!(
+        converter
+            .parse(Some(&separators[..9_999]))
+            .map(|pairs| pairs.len())
+            .ok(),
+        Some(10_000)
+    );
+}
+
+#[test]
+fn data_uri_encoded_and_decoded_payload_limits() -> Result<(), UriError> {
+    const DECODED_LIMIT: usize = 16 * 1024 * 1024;
+    const ENCODED_LIMIT: usize = 24 * 1024 * 1024;
+
+    let text = format!("data:,%61{}", "a".repeat(DECODED_LIMIT));
+    assert!(matches!(Uri::new(&text), Err(UriError::Limit)));
+    drop(text);
+
+    let base64 = format!("data:;base64,{}", "AAAA".repeat((DECODED_LIMIT + 1).div_ceil(3)));
+    assert!(matches!(Uri::new(&base64), Err(UriError::Limit)));
+    drop(base64);
+
+    let escapes = "%61".repeat(ENCODED_LIMIT / 3);
+    assert!(matches!(
+        Uri::new(&format!("data:,{escapes}")),
+        Err(UriError::Limit)
+    ));
+    drop(escapes);
+
+    assert!(matches!(
+        Uri::from_data(&vec![0; ENCODED_LIMIT / 3], None, None),
+        Err(UriError::Limit)
+    ));
+    assert!(matches!(
+        Uri::from_data(&vec![b'a'; DECODED_LIMIT + 1], None, None),
+        Err(UriError::Limit)
+    ));
+
+    for uri in [Uri::new("data:,%41%42%43")?, Uri::new("data:;base64,QUJD")?] {
+        let mut data = Vec::new();
+        assert_eq!(uri.to_file_contents(&mut data)?, Some(3));
+        assert_eq!(data, b"ABC");
+    }
+    Ok(())
+}
+
+#[test]
+fn ssrf_blocks_relay_anycast_and_the_exact_ipv6_documentation_prefix() {
+    let relay = Ipv4Addr::new(192, 88, 99, 2).into();
+    assert_eq!(
+        SsrfPolicy.check_ssrf_target("http://192.88.99.2/", |_| panic!("literal reached DNS")),
+        Err(TargetError::Forbidden)
+    );
+    assert_eq!(
+        SsrfPolicy.check_ssrf_target("http://example.test/", |_| vec![relay]),
+        Err(TargetError::Forbidden)
+    );
+    assert_eq!(
+        SsrfPolicy.check_ssrf_target("http://[3fff:0fff::1]/", |_| panic!("literal reached DNS")),
+        Err(TargetError::Forbidden)
+    );
+    for ip in [
+        Ipv6Addr::new(0x3ff0, 0, 0, 0, 0, 0, 0, 1),
+        Ipv6Addr::new(0x3fff, 0x1000, 0, 0, 0, 0, 0, 1),
+    ] {
+        assert_eq!(
+            SsrfPolicy.check_ssrf_target(&format!("http://[{ip}]/"), |_| panic!("literal reached DNS")),
+            Ok(vec![ip.into()])
+        );
+    }
+}
+
+#[test]
+fn raw_backslashes_are_cross_origin() -> Result<(), UriError> {
+    let url = Uri::new("https://example.org/")?;
+    let base = BaseUri::from(url.as_str())?;
+    for candidate in [
+        r"https://example.org\@evil.test/",
+        r"https://evil.test\@example.org/",
+        r"https://example.org/\path",
+    ] {
+        assert!(url.is_cross_origin(candidate));
+        assert!(!url.is_same_origin(candidate));
+        assert!(base.is_cross_origin(candidate));
+    }
+    assert!(url.is_same_origin("https://example.org/other"));
+    assert!(!base.is_cross_origin("https://example.org/other"));
+    Ok(())
+}
+
+#[test]
+fn errors_redact_io_details_and_strict_authority_rejects_ambiguous_syntax() {
+    let error = UriError::from(std::io::Error::new(
+        std::io::ErrorKind::PermissionDenied,
+        "private path",
+    ));
+    assert_eq!(format!("{error:?}"), "Io(PermissionDenied)");
+    assert!(!format!("{error}").contains("private path"));
+    assert!(matches!(Uri::new("http://example.org:+80/"), Err(UriError::Port)));
+    for host in [
+        "[fe80::1%eth0]",
+        "[fe80::1%25]",
+        "[fe80::1%25eth%7F]",
+        "[fe80::1%25eth\x7f]",
+    ] {
+        assert!(matches!(HostRecord::from(Some(host)), Err(UriError::Host)));
+    }
+    assert!(HostRecord::from(Some("[fe80::1%25eth0]")).is_ok());
+}
+
+#[test]
+fn idna_rejects_edge_hyphens_in_unicode_labels() {
+    for name in ["-bücher.example", "bücher-.example"] {
+        let ascii = host::idna_to_ascii(name, host::IdnaOption::Idna2008);
+        assert!(ascii.errors.contains(&host::IdnaError::Disallowed));
+    }
 }

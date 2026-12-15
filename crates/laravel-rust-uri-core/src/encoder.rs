@@ -55,6 +55,22 @@ impl Component {
         )
     }
 
+    pub(crate) fn path_encoded_len(value: &str) -> usize {
+        let bytes = value.as_bytes();
+        let mut len = 0;
+        let mut offset = 0;
+        while let Some(&byte) = bytes.get(offset) {
+            if hex_at(bytes, offset).is_some() {
+                offset += 3;
+                len += 3;
+            } else {
+                offset += 1;
+                len += if Self::Path.allows(byte) { 1 } else { 3 };
+            }
+        }
+        len
+    }
+
     /// Checks whether the component is already encoded. PHP: `Encoder::is*Encoded`.
     pub fn is_encoded(self, value: &str) -> bool {
         self.encode(value) == value

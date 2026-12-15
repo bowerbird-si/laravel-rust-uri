@@ -81,6 +81,13 @@ impl Uri {
         if input.trim_matches(|c: char| c.is_ascii_whitespace() || c == '\0') != input {
             return Err(UriError::Syntax);
         }
+        if let Some((scheme, path)) = input.split_once(':')
+            && scheme.eq_ignore_ascii_case("data")
+            && (path.len() > crate::file_data::MAX_DATA_ENCODED_BYTES
+                || Component::path_encoded_len(path) > crate::file_data::MAX_DATA_ENCODED_BYTES)
+        {
+            return Err(UriError::Limit);
+        }
         Self::from_components(uri_string::parse(&input.replace(' ', "%20"))?)
     }
 
@@ -132,7 +139,7 @@ impl Uri {
             .map(|value| Component::Password.encode(value));
         let authority = uri_string::build_authority(&c.authority)?;
         if c.scheme.as_deref() == Some("data") {
-            c.path = crate::file_data::data_path(&c.path)?;
+            c.path = crate::file_data::format_data_path(&c.path)?;
         }
         c.path = Component::Path.encode(&c.path);
         if c.scheme.as_deref() == Some("file") {
@@ -522,13 +529,15 @@ impl Uri {
 
     /// Checks for an equal, non-opaque origin. PHP: `Uri::isSameOrigin`.
     pub fn is_same_origin(&self, other: &str) -> bool {
-        self.origin()
-            .is_some_and(|origin| Self::try_new(other).and_then(|uri| uri.origin()).as_ref() == Some(&origin))
+        !self.is_cross_origin(other)
     }
 
     /// Checks for distinct or opaque origins. PHP: `Uri::isCrossOrigin`.
     pub fn is_cross_origin(&self, other: &str) -> bool {
-        !self.is_same_origin(other)
+        other.contains('\\')
+            || self.origin().is_none_or(|origin| {
+                Self::try_new(other).and_then(|uri| uri.origin()).as_ref() != Some(&origin)
+            })
     }
 
     fn is_valid_for(&self, scheme: UriScheme) -> bool {

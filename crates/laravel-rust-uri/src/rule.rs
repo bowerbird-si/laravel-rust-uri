@@ -133,10 +133,20 @@ impl UriRule {
         if let Some(policy) = &self.redirect_policy {
             return policy.is_safe_redirect(input);
         }
-        if Context::current().is_some()
-            && let Ok(service) = laravel::resolve::<UriService>().await
-        {
-            return service.is_safe_redirect(input);
+        if Context::current().is_some() {
+            // Laravel 0.3 attaches this call site only when this binding is missing.
+            let (line, service) = (line!(), laravel::resolve::<UriService>());
+            match service.await {
+                Ok(service) => return service.is_safe_redirect(input),
+                Err(error)
+                    if !error
+                        .location()
+                        .is_some_and(|location| location.file() == file!() && location.line() == line) =>
+                {
+                    return false;
+                }
+                Err(_) => {}
+            }
         }
         RedirectPolicy::default().is_safe_redirect(input)
     }
@@ -150,8 +160,8 @@ impl ValidationRule for UriRule {
 
         if let Some(input) = value.as_str()
             && (input.is_empty()
-                || (Uri::new(input).is_ok_and(|uri| self.allows_uri(&uri))
-                    && (!self.safe_redirect || self.allows_redirect(input).await)))
+                || ((!self.safe_redirect || self.allows_redirect(input).await)
+                    && Uri::new(input).is_ok_and(|uri| self.allows_uri(&uri))))
         {
             return Ok(());
         }

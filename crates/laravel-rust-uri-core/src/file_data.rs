@@ -6,6 +6,44 @@ use crate::{AuthorityComponents, Uri, UriComponents, UriError, encoder, uri::raw
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 
 const MAX_DATA_BYTES: usize = 16 * 1024 * 1024;
+pub(crate) const MAX_DATA_ENCODED_BYTES: usize = 24 * 1024 * 1024;
+
+fn guard_encoded_len(len: usize) -> Result<(), UriError> {
+    if len > MAX_DATA_ENCODED_BYTES {
+        return Err(UriError::Limit);
+    }
+    Ok(())
+}
+
+fn guard_payload(data: &str, binary: bool) -> Result<(), UriError> {
+    if binary {
+        let padding = if data.ends_with("==") {
+            2
+        } else {
+            usize::from(data.ends_with('='))
+        };
+        let decoded_len = (data.len() / 4 * 3 + data.len() % 4 * 3 / 4).saturating_sub(padding);
+        if decoded_len > MAX_DATA_BYTES {
+            return Err(UriError::Limit);
+        }
+    } else if data.len() > MAX_DATA_BYTES {
+        let bytes = data.as_bytes();
+        let mut decoded_len = 0;
+        let mut offset = 0;
+        while offset < bytes.len() {
+            offset += if encoder::hex_at(bytes, offset).is_some() {
+                3
+            } else {
+                1
+            };
+            decoded_len += 1;
+            if decoded_len > MAX_DATA_BYTES {
+                return Err(UriError::Limit);
+            }
+        }
+    }
+    Ok(())
+}
 
 fn valid_mime(mime: &str) -> bool {
     mime.split_once('/').is_some_and(|(class, subtype)| {
@@ -24,7 +62,8 @@ fn valid_parameter(parameter: &str) -> bool {
         .is_some_and(|(key, value)| !key.eq_ignore_ascii_case("base64") && !value.contains('='))
 }
 
-pub(crate) fn data_path(path: &str) -> Result<String, UriError> {
+pub(crate) fn format_data_path(path: &str) -> Result<String, UriError> {
+    guard_encoded_len(path.len())?;
     if path.is_empty() {
         return Ok("text/plain;charset=us-ascii,".into());
     }
@@ -54,11 +93,15 @@ pub(crate) fn data_path(path: &str) -> Result<String, UriError> {
     {
         return Err(UriError::Path);
     }
-    if binary
-        && !STANDARD
-            .decode(data)
-            .is_ok_and(|value| STANDARD.encode(value) == data)
-    {
+    guard_encoded_len(
+        mime.len()
+            + encoder::Component::path_encoded_len(parameters)
+            + encoder::Component::path_encoded_len(data)
+            + 2,
+    )?;
+    guard_payload(data, binary)?;
+    // STANDARD requires canonical padding and rejects nonzero unused bits.
+    if binary && STANDARD.decode(data).is_err() {
         return Err(UriError::Path);
     }
     Ok(format!("{mime};{parameters},{data}"))
@@ -102,15 +145,25 @@ fn path_uri(scheme: Option<&str>, host: Option<&str>, path: String) -> Result<Ur
 impl Uri {
     /// Embeds bytes in a percent-encoded data URI. PHP: `Uri::fromData`.
     pub fn from_data(data: &[u8], mime: Option<&str>, parameters: Option<&str>) -> Result<Self, UriError> {
+        if data.len() > MAX_DATA_BYTES {
+            return Err(UriError::Limit);
+        }
         let mime = mime.filter(|m| !m.is_empty()).unwrap_or("text/plain");
+        guard_encoded_len(mime.len())?;
         if !valid_mime(mime) {
             return Err(UriError::Path);
         }
         let parameters = parameters.filter(|p| !p.is_empty()).unwrap_or("charset=us-ascii");
         let parameters = parameters.strip_prefix(';').unwrap_or(parameters);
+        guard_encoded_len(parameters.len())?;
         if !parameters.split(';').all(valid_parameter) {
             return Err(UriError::Path);
         }
+        let encoded_len: usize = data
+            .iter()
+            .map(|&byte| if encoder::unreserved(byte) { 1 } else { 3 })
+            .sum();
+        guard_encoded_len(mime.len() + encoder::Component::path_encoded_len(parameters) + encoded_len + 2)?;
         path_uri(
             Some("data"),
             None,
@@ -141,6 +194,8 @@ impl Uri {
                 "application/octet-stream;charset=binary"
             }
         });
+        guard_encoded_len(mime.len())?;
+        guard_encoded_len(encoder::Component::path_encoded_len(mime) + 8 + data.len().div_ceil(3) * 4)?;
         path_uri(
             Some("data"),
             None,
@@ -153,8 +208,11 @@ impl Uri {
         if self.scheme() != Some("data") {
             return Ok(None);
         }
+        guard_encoded_len(self.path().len())?;
         let (meta, data) = self.path().split_once(',').ok_or(UriError::Path)?;
-        let bytes = if meta.ends_with(";base64") {
+        let binary = meta.ends_with(";base64");
+        guard_payload(data, binary)?;
+        let bytes = if binary {
             STANDARD.decode(data).map_err(|_| UriError::Path)?
         } else {
             encoder::decode_all(data)

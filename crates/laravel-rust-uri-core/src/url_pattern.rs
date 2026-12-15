@@ -137,6 +137,19 @@ impl UrlPatternBuilder {
         Ok(self)
     }
 
+    /// Clears all components and the base URL. PHP: `UrlPatternBuilder::reset`.
+    ///
+    /// ```
+    /// use laravel_rust_uri_core::UrlPatternBuilder;
+    /// let mut builder = UrlPatternBuilder::new().path(Some("/old"));
+    /// builder.reset();
+    /// assert!(builder.validate(None));
+    /// ```
+    pub fn reset(&mut self) -> &mut Self {
+        *self = Self::default();
+        self
+    }
+
     /// Checks whether the configured pattern can be compiled. PHP: `UrlPatternBuilder::validate`.
     pub fn validate(&self, kind: Option<PatternType>) -> bool {
         self.build(MatchMode::CaseSensitive, kind).is_ok()
@@ -314,6 +327,19 @@ impl ComponentResult {
 
     fn scalar(&self, name: &str) -> Option<&str> {
         self.groups.iter().find(|(key, _)| key == name)?.1.as_deref()
+    }
+
+    /// Parses a scalar capture into a Rust type. PHP: `ComponentResult::enum` and `date`.
+    ///
+    /// ```
+    /// use laravel_rust_uri_core::{MatchMode, UrlPattern};
+    /// let pattern = UrlPattern::from("https://example.test/items/:id", None, MatchMode::CaseSensitive)?;
+    /// let result = pattern.extract("https://example.test/items/42")?;
+    /// assert_eq!(result.as_ref().and_then(|r| r.component("path")).and_then(|c| c.parse_value::<u32>("id")), Some(42));
+    /// # Ok::<_, laravel_rust_uri_core::PatternError>(())
+    /// ```
+    pub fn parse_value<T: std::str::FromStr>(&self, name: &str) -> Option<T> {
+        self.scalar(name)?.parse().ok()
     }
 
     /// Gets a string capture. PHP: `ComponentResult::string`.

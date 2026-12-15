@@ -145,14 +145,10 @@ pub fn parse_authority(input: Option<&str>) -> Result<AuthorityComponents, UriEr
     let port = port
         .filter(|p| !p.is_empty())
         .map(|p| {
-            let value = p.trim_start_matches('0');
-            let value = if value.is_empty() { "0" } else { value };
-            value
-                .trim()
-                .parse::<i64>()
-                .ok()
-                .filter(|port| *port >= 0)
-                .ok_or(UriError::Port)
+            if !p.bytes().all(|byte| byte.is_ascii_digit()) {
+                return Err(UriError::Port);
+            }
+            p.parse::<i64>().map_err(|_| UriError::Port)
         })
         .transpose()?;
     Ok(AuthorityComponents {

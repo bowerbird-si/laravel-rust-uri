@@ -166,7 +166,10 @@ fn checked_target(target: &str) -> Result<(Uri, Option<String>), TargetError> {
         return Err(TargetError::InvalidTarget);
     }
     let c = uri_string::parse(target).map_err(|_| TargetError::InvalidTarget)?;
-    if c.authority.user.is_some()
+    if c.scheme
+        .as_deref()
+        .is_some_and(|scheme| !scheme.eq_ignore_ascii_case("http") && !scheme.eq_ignore_ascii_case("https"))
+        || c.authority.user.is_some()
         || c.authority.pass.is_some()
         || c.authority.port.is_some_and(|port| !(1..=65535).contains(&port))
     {
@@ -241,7 +244,8 @@ fn public_ipv4(ip: Ipv4Addr) -> bool {
         || a >= 240
         || (a == 100 && (64..=127).contains(&b))
         || (a == 198 && matches!(b, 18 | 19))
-        || (a == 192 && b == 0 && c == 0))
+        || (a == 192 && b == 0 && c == 0)
+        || (a == 192 && b == 88 && c == 99))
 }
 
 fn public_ipv6(ip: Ipv6Addr) -> bool {
@@ -250,5 +254,5 @@ fn public_ipv6(ip: Ipv6Addr) -> bool {
     }
     let [a, b, ..] = ip.segments();
     // Global unicast only. Excludes link-local, ULA, multicast and IPv4-translation prefixes.
-    (a & 0xe000) == 0x2000 && !(a == 0x2001 && (b < 0x0200 || b == 0x0db8)) && (a & 0xfff0) != 0x3ff0
+    (a & 0xe000) == 0x2000 && !(a == 0x2001 && (b < 0x0200 || b == 0x0db8)) && !(a == 0x3fff && b < 0x1000)
 }

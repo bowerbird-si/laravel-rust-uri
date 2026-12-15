@@ -280,11 +280,12 @@ fn scoped_ipv6(host: &str) -> Option<(Ipv6Addr, Option<&str>)> {
         .map_or((literal, None), |(a, z)| (a, Some(z)));
     let ip = address.parse::<Ipv6Addr>().ok()?;
     if let Some(zone) = zone {
-        let scope = encoder::decode_bytes(&format!("%{zone}"));
+        let scope = zone.strip_prefix("25")?;
         if ip.segments()[0] != 0xfe80
-            || scope
+            || scope.is_empty()
+            || encoder::decode_bytes(scope)
                 .iter()
-                .any(|b| !(0x20..=0x7f).contains(b) || b":/?#[]@ ".contains(b))
+                .any(|b| !(0x21..=0x7e).contains(b) || b":/?#[]@".contains(b))
         {
             return None;
         }
@@ -403,7 +404,7 @@ pub fn idna_to_ascii(domain: &str, option: IdnaOption) -> IdnaResult {
     let converted = Uts46::new().to_ascii(
         input.as_bytes(),
         AsciiDenyList::STD3,
-        Hyphens::Allow,
+        Hyphens::CheckFirstLast,
         DnsLength::Ignore,
     );
     let (result, mut errors) = match converted {
@@ -541,10 +542,10 @@ pub fn ipv4_octal(host: &str) -> Option<String> {
     Some(format!("0{a:03o}.0{b:03o}.0{c:03o}.0{d:03o}"))
 }
 
-/// Converts IPv4 to the League hexadecimal representation. PHP: `IPv4\Converter::toHexadecimal`.
+/// Converts IPv4 to a zero-padded 8-digit hexadecimal integer (`0x%08x`). PHP: `IPv4\Converter::toHexadecimal`.
 pub fn ipv4_hexadecimal(host: &str) -> Option<String> {
     let [a, b, c, d] = ipv4_decimal(host)?.octets();
-    Some(format!("0x{a:x}{b:x}{c:x}{d:x}"))
+    Some(format!("0x{a:02x}{b:02x}{c:02x}{d:02x}"))
 }
 
 /// Builds a 6to4 IPv6 literal. PHP: `IPv4\Converter::toIPv6Using6to4`.
@@ -577,6 +578,30 @@ fn convert_ipv6(host: &str, convert: impl FnOnce(Ipv6Addr) -> String) -> String 
     };
     let address = convert(ip);
     zone.map_or_else(|| format!("[{address}]"), |zone| format!("[{address}%{zone}]"))
+}
+
+/// Builds a bracketed IPv6 host from a typed address and an optional decoded zone.
+/// PHP: `IPv6\Converter::build`.
+///
+/// ```
+/// use laravel_rust_uri_core::host::build_ipv6;
+/// use std::net::Ipv6Addr;
+/// assert_eq!(build_ipv6(Some(Ipv6Addr::LOCALHOST), None)?, "[::1]");
+/// # Ok::<_, laravel_rust_uri_core::UriError>(())
+/// ```
+pub fn build_ipv6(ip: Option<Ipv6Addr>, zone: Option<&str>) -> Result<String, UriError> {
+    let Some(ip) = ip else {
+        return Ok(String::new());
+    };
+    let host = match zone {
+        Some(zone) => format!(
+            "[{ip}%25{}]",
+            encoder::encode_bytes(zone.as_bytes(), unreserved, false)
+        ),
+        None => format!("[{ip}]"),
+    };
+    scoped_ipv6(&host).ok_or(UriError::Host)?;
+    Ok(host)
 }
 
 /// Compresses a bracketed IPv6 host. PHP: `IPv6\Converter::compress`.
