@@ -5,7 +5,7 @@ Install `laravel-rust-uri`, parse and normalize your first URI, and wire `UriSer
 ## Prerequisites
 
 - Rust 1.99 or newer (edition 2024)
-- `laravel-rust` 0.3 for the Laravel adapter (`laravel-rust-uri-core` has no framework dependency)
+- `laravel-rust` 0.4 for the Laravel adapter (`laravel-rust-uri-core` has no framework dependency)
 
 ## Installation
 
