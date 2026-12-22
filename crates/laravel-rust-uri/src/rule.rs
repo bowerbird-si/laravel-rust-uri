@@ -134,7 +134,7 @@ impl UriRule {
             return policy.is_safe_redirect(input);
         }
         if Context::current().is_some() {
-            // Laravel 0.3 attaches this call site only when this binding is missing.
+            // Laravel 0.5 attaches this call site only when this binding is missing.
             let (line, service) = (line!(), laravel::resolve::<UriService>());
             match service.await {
                 Ok(service) => return service.is_safe_redirect(input),

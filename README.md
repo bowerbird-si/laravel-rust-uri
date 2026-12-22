@@ -1,7 +1,7 @@
 # laravel-rust-uri
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-uri/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-uri/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-uri?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-uri) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-uri?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-uri) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20323%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-uri/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-uri/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-uri?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-uri) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-uri?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-uri) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20323%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`league/uri`](https://github.com/thephpleague/uri): RFC 3986/3987 URI parsing, normalisation, resolution, data/file URIs, and RFC 6570 URI templates.
@@ -13,7 +13,7 @@ that PHP itself generates.
 
 ```toml
 [dependencies]
-laravel-rust-uri = "0.2"
+laravel-rust-uri = "0.3"
 ```
 
 ```rust
@@ -81,7 +81,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-uri/blob/main/docs/
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-uri` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-uri` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 | `laravel-rust-uri-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
